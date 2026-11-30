@@ -7,10 +7,14 @@
 //
 // ======================================
 
-import { api, ApiError } from '../../scripts/api';
 import { requireAuth } from '../../scripts/auth';
+import { apelidoMentorTeste } from '../../scripts/demoExtras';
+import {
+  SESSOES_REALIZADAS,
+  carregarMentoriasDoMentor,
+  type SessaoRealizada,
+} from '../../scripts/mentorDemo';
 import { renderNav } from '../../scripts/nav';
-import type { Mentoria } from '../../scripts/types';
 
 const usuario = requireAuth(['mentor']);
 
@@ -39,41 +43,66 @@ interface CertificadoMentoria {
   dataInicio: string;
   dataFim: string;
   sessoes: SessaoMentoria[];
-  status: 'Ativo' | 'Pendente';
+  status: 'Disponível para PDF' | 'Pendente';
+  /** Data de emissão (para o LinkedIn). */
+  emissao: Date;
   registro: string;
 }
 
-const FORMATO_LABEL: Record<string, string> = {
-  presencial: 'Presencial',
-  hibrido: 'Híbrido',
-  remoto: 'Remoto',
-};
-
 let certificados: CertificadoMentoria[] = [];
 
-function paraCertificado(m: Mentoria): CertificadoMentoria {
-  const data = new Date(m.dataHora);
-  const dia = data.toLocaleDateString('pt-BR');
-  const horas = m.duracaoMinutos / 60;
+function paraSessaoCert(m: SessaoRealizada): SessaoMentoria {
   return {
-    id: `cert-${m.id}`,
-    titulo: `${m.startupNome} — ${dia}`,
-    periodo: data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }),
-    dataInicio: dia,
-    dataFim: dia,
-    status: 'Ativo',
-    registro: m.codigoCertificado ?? '—',
-    sessoes: [
-      {
-        startup: m.startupNome,
-        data: dia,
-        horario: data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        duracao: `${String(horas).replace('.', ',')}h`,
-        formato: FORMATO_LABEL[m.modalidade] ?? m.modalidade,
-        tema: m.tema,
-      },
-    ],
+    startup: m.startup,
+    data: m.data,
+    horario: m.horario,
+    duracao: `${String(m.horas).replace('.', ',')}h`,
+    formato: m.formato,
+    tema: m.tema,
   };
+}
+
+/** dd/mm/aaaa -> Date */
+function lerData(br: string): Date {
+  const [d, mes, a] = br.split('/').map(Number);
+  return new Date(a, (mes || 1) - 1, d || 1);
+}
+
+/** Um certificado por sessão realizada + um certificado geral com todas elas. */
+function montarCertificados(sessoes: SessaoRealizada[]): CertificadoMentoria[] {
+  if (!sessoes.length) return [];
+  const ordenadas = [...sessoes].sort((a, b) => lerData(a.data).getTime() - lerData(b.data).getTime());
+  const primeira = ordenadas[0];
+  const ultima = ordenadas[ordenadas.length - 1];
+  const fim = lerData(ultima.data);
+  const geral: CertificadoMentoria = {
+    id: 'cert-geral',
+    titulo: `Certificado geral — ${sessoes.length} sessões realizadas`,
+    periodo: `${primeira.data} a ${ultima.data}`,
+    dataInicio: primeira.data,
+    dataFim: ultima.data,
+    status: 'Disponível para PDF',
+    registro: `SM-MENT-${fim.getFullYear()}-GERAL`,
+    emissao: fim,
+    sessoes: ordenadas.map(paraSessaoCert),
+  };
+  const individuais = [...sessoes]
+    .sort((a, b) => lerData(b.data).getTime() - lerData(a.data).getTime())
+    .map((m) => {
+      const data = lerData(m.data);
+      return {
+        id: `cert-${m.mentoriaId}`,
+        titulo: `${m.startup} — ${m.data}`,
+        periodo: data.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }),
+        dataInicio: m.data,
+        dataFim: m.data,
+        status: 'Disponível para PDF' as const,
+        registro: m.codigo ?? '—',
+        emissao: data,
+        sessoes: [paraSessaoCert(m)],
+      };
+    });
+  return [geral, ...individuais];
 }
 
 // --------------------------------------------------
@@ -227,7 +256,7 @@ function formatarHoras(horas: number): string {
     return '1 hora';
   }
 
-  return `${horas} horas`;
+  return `${String(horas).replace('.', ',')} horas`;
 }
 
 // --------------------------------------------------
@@ -278,7 +307,7 @@ function atualizarCertificado(): void {
 
   certificadoHoras.textContent =
     informacoes.totalHoras > 0
-      ? `${informacoes.totalHoras}h`
+      ? `${String(informacoes.totalHoras).replace('.', ',')}h`
       : '0h';
 
   certificadoSessoes.textContent =
@@ -294,9 +323,9 @@ function atualizarCertificado(): void {
   // Nome do mentor
   // -----------------------------------------------
 
-  const nomeUsuario =
-    (usuario as { nome?: string }).nome ||
-    'Mentor StartMatch';
+  const nomeConta = (usuario as { nome?: string }).nome || 'Mentor StartMatch';
+  // contas de teste aparecem com o nome fictício (o mesmo da foto do perfil)
+  const nomeUsuario = apelidoMentorTeste(nomeConta)?.nome ?? nomeConta;
 
   certificadoNome.textContent =
     nomeUsuario;
@@ -365,8 +394,27 @@ function atualizarCertificado(): void {
 
   btnExportar.disabled = false;
 
-  btnExportar.title = 'Imprimir ou salvar o certificado em PDF';
+  btnExportar.title = 'Salvar o certificado em PDF (na janela de impressão, escolha "Salvar como PDF")';
+
+  // "Adicionar ao LinkedIn": abre o formulário de certificação do LinkedIn já preenchido
+  const params = new URLSearchParams({
+    startTask: 'CERTIFICATION_NAME',
+    name: 'Certificado de Mentoria — StartMatch',
+    organizationName: 'StartMatch',
+    issueYear: String(certificado.emissao.getFullYear()),
+    issueMonth: String(certificado.emissao.getMonth() + 1),
+    certId: certificado.registro,
+  });
+  btnLinkedin.href = `https://www.linkedin.com/profile/add?${params.toString()}`;
+  btnLinkedin.removeAttribute('aria-disabled');
+
+  const dataEmissao = document.getElementById('certificado-emissao');
+  if (dataEmissao) dataEmissao.textContent = certificado.emissao.toLocaleDateString('pt-BR');
+  const registroDoc = document.getElementById('certificado-registro-doc');
+  if (registroDoc) registroDoc.textContent = certificado.registro;
 }
+
+const btnLinkedin = document.getElementById('btn-linkedin-certificado') as HTMLAnchorElement;
 
 btnExportar.addEventListener('click', () => window.print());
 
@@ -384,10 +432,9 @@ seletorCertificado.addEventListener(
 // --------------------------------------------------
 
 async function init(): Promise<void> {
-  const lista = await api.get<Mentoria[]>('/mentorias');
-  certificados = lista
-    .filter((m) => m.status === 'realizada' && m.codigoCertificado)
-    .map(paraCertificado);
+  // mentorias realizadas da API; sem elas (ou sem API), as simuladas da demonstração
+  await carregarMentoriasDoMentor();
+  certificados = montarCertificados(SESSOES_REALIZADAS);
 
   if (certificados.length === 0) {
     seletorCertificado.innerHTML = '<option value="">Nenhum certificado ainda</option>';
@@ -402,8 +449,4 @@ async function init(): Promise<void> {
   atualizarCertificado();
 }
 
-init().catch((error) => {
-  seletorCertificado.innerHTML = `<option value="">${
-    error instanceof ApiError ? error.message : 'Erro ao carregar certificados.'
-  }</option>`;
-});
+init();

@@ -79,7 +79,7 @@ function cardHtml(s: Solicitacao): string {
       <p class="item-note">“${s.mensagem}”</p>
 
       <div class="item-actions">
-        <a class="btn btn-outline" href="../mensagens/index.html?conversarCom=startup-${s.startupId}">Conversar com a startup</a>
+        <a class="btn btn-outline" href="../mensagens/index.html${s.startupId ? `?conversarCom=startup-${s.startupId}` : ''}">Conversar com a startup</a>
         ${
           status === 'recusada'
             ? ''

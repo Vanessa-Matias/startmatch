@@ -367,6 +367,195 @@
           text-align: left;
         }
       }
+
+      /* ==========================================
+         Identidade visual StartMatch no certificado
+         ========================================== */
+      .certificado-documento {
+        padding: 10px;
+        border: 0;
+        background: linear-gradient(135deg, #0a1a4a, #153c96 55%, #22c55e);
+        box-shadow: 0 22px 48px -26px rgba(15, 33, 72, 0.6);
+      }
+      .certificado-documento::before {
+        display: none;
+      }
+      .cert-moldura {
+        position: relative;
+        border-radius: 14px;
+        background:
+          radial-gradient(circle at 0 0, rgba(47, 111, 235, 0.08), transparent 40%),
+          radial-gradient(circle at 100% 100%, rgba(34, 197, 94, 0.09), transparent 40%),
+          #ffffff;
+        outline: 1px solid #dbe6f7;
+        outline-offset: -12px;
+      }
+      .cert-topo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: var(--spacing-lg);
+      }
+      .cert-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .cert-logo-marca {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #2f6feb, #22c55e);
+        color: #ffffff;
+      }
+      .cert-logo-texto {
+        font-family: var(--font-family-display, var(--font-display));
+        font-weight: 800;
+        font-size: 1.25rem;
+        color: #0f2148;
+      }
+      .cert-logo-texto span {
+        background: linear-gradient(90deg, #2f6feb, #22c55e);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .cert-porto {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+      .certificado-titulo {
+        margin-bottom: 10px;
+        color: #0f2148;
+      }
+      .cert-divisor {
+        width: 120px;
+        height: 4px;
+        margin: 0 auto var(--spacing-lg);
+        border-radius: 999px;
+        background: linear-gradient(90deg, #2f6feb, #22c55e);
+      }
+      .certificado-nome {
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        color: #153c96;
+      }
+      .certificado-dado {
+        background: linear-gradient(135deg, #e8f0ff, #e3f7ea);
+        border-color: #dbe6f7;
+      }
+      .cert-assinaturas {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: end;
+        gap: var(--spacing-lg);
+        max-width: 760px;
+        margin: 0 auto var(--spacing-lg);
+      }
+      .cert-assinatura {
+        display: grid;
+        gap: 6px;
+        text-align: center;
+      }
+      .cert-assinatura-nome {
+        font-family: var(--font-family-display, var(--font-display));
+        font-weight: 700;
+        color: #0f2148;
+      }
+      .cert-assinatura-linha {
+        height: 1px;
+        background: #94a3b8;
+      }
+      .cert-assinatura-cargo {
+        font-size: 0.8rem;
+        color: #64748b;
+      }
+      .cert-selo {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 2px;
+        width: 92px;
+        height: 92px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2f6feb, #22c55e);
+        color: #ffffff;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        box-shadow: 0 0 0 5px #ffffff, 0 0 0 7px #dbe6f7;
+      }
+      .certificado-status {
+        background: linear-gradient(135deg, #e8f0ff, #e3f7ea);
+        color: #2f6feb;
+      }
+      .certificado-status::before {
+        background: #22c55e;
+      }
+      .certificado-stat-value--texto {
+        font-size: 1.05rem !important;
+        line-height: 1.3;
+      }
+      .cert-acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .cert-acoes .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .cert-btn-linkedin {
+        background: #0a66c2;
+        color: #ffffff;
+        border: 1px solid #0a66c2;
+      }
+      .cert-btn-linkedin:hover {
+        background: #004182;
+        color: #ffffff;
+        text-decoration: none;
+      }
+      .cert-btn-linkedin[aria-disabled="true"] {
+        pointer-events: none;
+        opacity: 0.55;
+      }
+      @media (max-width: 600px) {
+        .cert-topo {
+          justify-content: center;
+        }
+        .cert-assinaturas {
+          grid-template-columns: 1fr;
+          justify-items: center;
+        }
+        .cert-assinatura {
+          width: 100%;
+          max-width: 240px;
+        }
+        .cert-selo {
+          order: -1;
+        }
+        .cert-acoes .btn {
+          flex: 1 1 100%;
+          justify-content: center;
+        }
+      }
+      @media print {
+        .certificado-documento {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .certificado-status {
+          display: none;
+        }
+      }
     </style>
   </head>
 
@@ -440,8 +629,8 @@
         </article>
 
         <article class="card certificado-stat">
-          <strong id="certificado-status-resumo" class="certificado-stat-value">
-            Ativo
+          <strong id="certificado-status-resumo" class="certificado-stat-value certificado-stat-value--texto">
+            Disponível para PDF
           </strong>
 
           <span class="certificado-stat-label"> Status do certificado </span>
@@ -452,52 +641,72 @@
          Certificado selecionado
          ========================================== -->
 
-      <section class="card certificado-documento">
-        <div class="certificado-conteudo">
-          <div class="certificado-marca">StartMatch</div>
-
-          <h2 id="certificado-titulo" class="certificado-titulo">
-            Certificado de Mentoria
-          </h2>
-
-          <p class="certificado-subtitulo">Certificamos que</p>
-
-          <div id="certificado-nome" class="certificado-nome">
-            Mentor StartMatch
-          </div>
-
-          <p class="certificado-funcao">
-            atuou como mentor na plataforma StartMatch, contribuindo para o
-            desenvolvimento de startups e empreendedores durante o período
-            certificado.
-          </p>
-
-          <div class="certificado-dados">
-            <div class="certificado-dado">
-              <span class="certificado-dado-label"> Período </span>
-
-              <strong id="certificado-periodo"> Setembro de 2026 </strong>
+      <section class="card certificado-documento" aria-label="Certificado">
+        <!-- moldura com a identidade do StartMatch: azul-marinho e degradê azul->verde -->
+        <div class="cert-moldura">
+          <div class="certificado-conteudo">
+            <div class="cert-topo">
+              <div class="cert-logo">
+                <span class="cert-logo-marca" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a4 4 0 1 1 4 4"/><path d="M16 12a4 4 0 1 1-4-4"/></svg>
+                </span>
+                <span class="cert-logo-texto">Start<span>Match</span></span>
+              </div>
+              <span class="cert-porto">Ecossistema Porto Digital</span>
             </div>
 
-            <div class="certificado-dado">
-              <span class="certificado-dado-label"> Horas registradas </span>
+            <h2 id="certificado-titulo" class="certificado-titulo">Certificado de Mentoria</h2>
+            <div class="cert-divisor" aria-hidden="true"></div>
 
-              <strong id="certificado-horas-documento"> 0 horas </strong>
+            <p class="certificado-subtitulo">Certificamos que</p>
+
+            <div id="certificado-nome" class="certificado-nome">Mentor StartMatch</div>
+
+            <p class="certificado-funcao">
+              atuou como mentor(a) voluntário(a) na plataforma StartMatch, contribuindo
+              para o desenvolvimento de startups e empreendedores durante o período certificado.
+            </p>
+
+            <div class="certificado-dados">
+              <div class="certificado-dado">
+                <span class="certificado-dado-label">Período</span>
+                <strong id="certificado-periodo">—</strong>
+              </div>
+              <div class="certificado-dado">
+                <span class="certificado-dado-label">Horas de mentoria</span>
+                <strong id="certificado-horas-documento">0 horas</strong>
+              </div>
+              <div class="certificado-dado">
+                <span class="certificado-dado-label">Sessões realizadas</span>
+                <strong id="certificado-sessoes-documento">0 sessões</strong>
+              </div>
             </div>
 
-            <div class="certificado-dado">
-              <span class="certificado-dado-label"> Sessões concluídas </span>
+            <div class="cert-assinaturas">
+              <div class="cert-assinatura">
+                <span class="cert-assinatura-nome">Equipe StartMatch</span>
+                <span class="cert-assinatura-linha"></span>
+                <span class="cert-assinatura-cargo">Coordenação de Mentorias</span>
+              </div>
 
-              <strong id="certificado-sessoes-documento"> 0 sessões </strong>
+              <div class="cert-selo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14.5 7 22l5-3 5 3-1.5-7.5"/><path d="m9.5 9 1.8 1.8L14.8 7.5"/></svg>
+                <span>Verificado</span>
+              </div>
+
+              <div class="cert-assinatura">
+                <span class="cert-assinatura-nome" id="certificado-emissao">—</span>
+                <span class="cert-assinatura-linha"></span>
+                <span class="cert-assinatura-cargo">Data de emissão</span>
+              </div>
             </div>
-          </div>
 
-          <div id="certificado-status" class="certificado-status">Ativo</div>
+            <div id="certificado-status" class="certificado-status">Disponível para PDF</div>
 
-          <div class="certificado-rodape">
-            Este certificado representa o registro da atuação de mentoria
-            realizada dentro da plataforma StartMatch. Os dados apresentados
-            correspondem ao período selecionado.
+            <div class="certificado-rodape">
+              Código de registro: <strong id="certificado-registro-doc">—</strong> ·
+              Este certificado registra a atuação de mentoria realizada na plataforma StartMatch.
+            </div>
           </div>
         </div>
       </section>
@@ -591,15 +800,30 @@
           LinkedIn. Cada certificado tem um código único de registro.
         </p>
 
-        <button
-          id="btn-exportar-certificado"
-          class="btn btn-primary"
-          type="button"
-          disabled
-          title="Imprimir ou salvar o certificado em PDF"
-        >
-          Exportar certificado
-        </button>
+        <div class="cert-acoes">
+          <button
+            id="btn-exportar-certificado"
+            class="btn btn-primary"
+            type="button"
+            disabled
+            title="Salvar o certificado em PDF"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 12v6M9 15l3 3 3-3"/></svg>
+            Baixar em PDF
+          </button>
+
+          <a
+            id="btn-linkedin-certificado"
+            class="btn cert-btn-linkedin"
+            href="https://www.linkedin.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled="true"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+            Exportar para o LinkedIn
+          </a>
+        </div>
       </section>
     </main>
 

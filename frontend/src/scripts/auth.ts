@@ -8,7 +8,7 @@
 // de mentira na hora, com o papel certo pra tela que pediu (allowedRoles).
 
 import { api } from './api';
-import { MOCK_MODE } from './mock';
+import { MOCK_MODE, desligarModoDemo } from './mock';
 import { MOCK_USUARIO_POR_TIPO } from './mockData';
 import type { TipoUsuario, Usuario } from './types';
 
@@ -47,6 +47,8 @@ export function getUser(): Usuario | null {
 export function clearSession(): void {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  // sair da conta também desliga o modo demonstração deste navegador
+  desligarModoDemo();
 }
 
 export function isAuthenticated(): boolean {

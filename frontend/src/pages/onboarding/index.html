@@ -60,6 +60,16 @@
         font-size: 1.15rem;
         text-decoration: none;
       }
+      /* logo igual à da barra do site (imagem nítida, sem texto) */
+      .auth-brand .logo-link {
+        display: inline-block;
+        line-height: 0;
+      }
+      .auth-brand .logo-link img {
+        display: block;
+        width: 190px;
+        height: auto;
+      }
       #particle-bg {
         position: absolute;
         inset: 0;
@@ -171,7 +181,7 @@
   <body>
     <div class="auth-split">
       <div class="auth-brand">
-        <a href="../home/index.html">StartMatch</a>
+        <a class="logo-link" href="../home/index.html" aria-label="StartMatch - página inicial"><img src="/icons/logo-startmatch.png" alt="StartMatch" width="190" height="56" /></a>
 
         <div>
           <span class="auth-eyebrow"
@@ -179,8 +189,8 @@
             RECIFE</span
           >
           <h2>
-            Conectando startups a
-            <span class="highlight sm-gradient-text">investidores e mentores</span>.
+            Conectando Startups,
+            <span class="highlight sm-gradient-text">Investidores e mentores</span>
           </h2>
           <div class="spacer-md"></div>
           <p>

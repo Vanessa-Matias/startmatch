@@ -26,6 +26,7 @@ import { LoginDto } from './dto/login.dto';
 import { AuthResponseDto } from './dto/auth-response.dto';
 import { JwtPayload } from '../../common/interfaces';
 import { AuditService } from '../audit/audit.service';
+import { LoginAttemptsService } from './login-attempts.service';
 import { TipoEventoAuditoria, ResultadoAuditoria } from '../../common/enums';
 
 @Injectable()
@@ -34,6 +35,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly auditService: AuditService,
+    private readonly loginAttempts: LoginAttemptsService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponseDto> {
@@ -58,8 +60,11 @@ export class AuthService {
 
   async login(dto: LoginDto): Promise<AuthResponseDto> {
   // >> Login: confere e-mail e senha e devolve o token.
+    // >> Antes de tudo, barra quem errou a senha vezes demais (limite de tentativas).
+    this.loginAttempts.assertPermitido(dto.email);
     try {
       const usuario = await this.validateCredentials(dto.email, dto.senha);
+      this.loginAttempts.registrarSucesso(dto.email);
 
       await this.auditService.registrar({
         usuarioId: usuario.id,
@@ -76,6 +81,7 @@ export class AuthService {
       // log, se um e-mail está ou não cadastrado.
       const usuarioExistente = await this.usersService.findByEmail(dto.email);
       if (usuarioExistente) {
+        this.loginAttempts.registrarFalha(dto.email);
         await this.auditService.registrar({
           usuarioId: usuarioExistente.id,
           tipoEvento: TipoEventoAuditoria.LOGIN,

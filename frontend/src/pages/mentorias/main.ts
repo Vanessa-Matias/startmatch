@@ -6,7 +6,7 @@
 //
 // Regras do plano (validadas no backend):
 //   - Básico: sem mentoria (o botão leva para a página de planos);
-//   - Plus: 1 mentoria por mês; Premium: 2 por mês;
+//   - Plus: 2 mentorias por mês; Premium: 3 por mês;
 //   - cada mentor tem um limite de mentorias por mês e não aceita dois horários iguais.
 //
 // Foto, cargo, empresa e tempo de carreira do mentor ainda vêm do que ele salvou
@@ -15,6 +15,9 @@
 
 import { api, ApiError } from '../../scripts/api';
 import { requireAuth } from '../../scripts/auth';
+import { avatarPessoa } from '../../scripts/avatars';
+import { DEMO_MENTORES, apelidoMentorTeste, type DemoMentor } from '../../scripts/demoExtras';
+import { REDES_SIMULADAS, redesSociaisHtml, type RedesSociais } from '../../scripts/redesSociais';
 import { MODALIDADE_LABEL, iniciais, lerPerfilExtra } from '../../scripts/mentorDemo';
 import { renderNav } from '../../scripts/nav';
 import { planoEfetivo, planoPago } from '../../scripts/perfilExtra';
@@ -49,9 +52,13 @@ interface MentorExemplo {
   verificado: boolean;
   /** LinkedIn (badge clicável) e contatos autorizados pelo mentor (LGPD). */
   linkedin: string;
+  /** Redes sociais (cards clicáveis em "Ver perfil"). */
+  redes: RedesSociais;
   telefone: string;
   email: string;
   consentiu: boolean;
+  /** true = mentor de exemplo da demonstração (o agendamento é simulado). */
+  demo?: boolean;
 }
 
 // Sem perfis de exemplo: só mentores reais podem receber agendamento.
@@ -107,11 +114,13 @@ function cargoEmpresa(mentor: MentorExemplo): string {
 /** Mentor real (API) + perfil extra salvo pelo mentor -> mesmo formato do card. */
 function deMentorReal(mentor: Mentor): MentorExemplo {
   const extra = lerPerfilExtra(mentor.id);
+  const nome = extra.nome || mentor.nome || 'Mentor StartMatch';
+  const apelido = apelidoMentorTeste(nome);
   return {
     id: `real-${mentor.id}`,
     mentorId: mentor.id,
-    nome: extra.nome || mentor.nome || 'Mentor StartMatch',
-    foto: extra.foto,
+    nome: apelido?.nome ?? nome,
+    foto: extra.foto || apelido?.foto || '',
     cargo: escapeHtml(extra.cargo),
     empresa: escapeHtml(extra.empresa),
     anosCarreira: extra.anosExperiencia,
@@ -125,10 +134,89 @@ function deMentorReal(mentor: Mentor): MentorExemplo {
     redeParceira: mentor.vinculoPortoDigital,
     verificado: Boolean(extra.foto && extra.empresa),
     linkedin: extra.linkedin,
+    redes: { linkedin: extra.linkedin, youtube: extra.youtube, instagram: extra.instagram, site: extra.site },
     telefone: extra.telefone,
     email: extra.emailContato,
     consentiu: extra.mostrarContatos && Boolean(extra.telefone || extra.emailContato),
   };
+}
+
+/** Mentor fictício da demonstração -> mesmo formato do card. */
+function deMentorDemo(d: DemoMentor): MentorExemplo {
+  const nomeBase = (d.nome ?? 'Mentor').toLowerCase();
+  const semente = [...nomeBase].reduce((t, c) => t + c.charCodeAt(0), 0);
+  return {
+    id: `demo-${d.slug}`,
+    mentorId: d.id,
+    nome: d.nome ?? 'Mentor',
+    foto: d.foto || avatarPessoa(d.nome ?? 'Mentor', d.genero),
+    cargo: escapeHtml(d.cargo),
+    empresa: escapeHtml(d.empresa),
+    anosCarreira: d.anosExperiencia,
+    areaAtuacao: escapeHtml(d.areaAtuacao),
+    bio: escapeHtml(d.bio),
+    especialidades: d.especialidades.map(escapeHtml),
+    disponibilidade: escapeHtml(d.disponibilidade),
+    modalidade: MODALIDADE_LABEL[d.modalidade] ?? d.modalidade,
+    duracao: textoDuracao(d.duracaoMinutos),
+    mentoriasPorMes: d.mentoriasPorMes,
+    redeParceira: d.vinculoPortoDigital,
+    verificado: true,
+    linkedin: '',
+    redes: REDES_SIMULADAS,
+    telefone: `(81) 9${9000 + (semente % 1000)}-${1000 + ((semente * 7) % 9000)}`,
+    email: `${d.slug.replace(/-/g, '.')}@exemplo.com.br`,
+    consentiu: true,
+    demo: true,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Mentorias SIMULADAS (mentores de exemplo não existem no banco)
+// ---------------------------------------------------------------------------
+
+const SIM_KEY = 'sm_mentorias_demo';
+
+function lerSimuladas(): Mentoria[] {
+  try {
+    return JSON.parse(sessionStorage.getItem(SIM_KEY) ?? '[]') as Mentoria[];
+  } catch {
+    return [];
+  }
+}
+
+function gravarSimuladas(lista: Mentoria[]): void {
+  try {
+    sessionStorage.setItem(SIM_KEY, JSON.stringify(lista));
+  } catch {
+    // sem armazenamento: a simulação só não é lembrada
+  }
+}
+
+function simularMentoria(mentor: MentorExemplo, dataHora: string, tema: string, mensagem: string): void {
+  const duracaoMinutos = mentor.duracao.startsWith('30') ? 30 : 60;
+  const lista = lerSimuladas();
+  lista.push({
+    id: -(lista.length + 1),
+    mentorId: mentor.mentorId,
+    mentorNome: mentor.nome,
+    mentorUsuarioId: mentor.mentorId,
+    startupId: 0,
+    startupNome: usuario.nome,
+    startupUsuarioId: usuario.id,
+    startupCidade: '',
+    startupUf: '',
+    dataHora,
+    tema,
+    mensagem,
+    status: 'pendente',
+    duracaoMinutos,
+    modalidade: 'hibrido',
+    codigoCertificado: null,
+    realizadaEm: null,
+    criadoEm: new Date().toISOString(),
+  });
+  gravarSimuladas(lista);
 }
 
 // todos os perfis da lista (exemplos + reais), para o "Ver perfil"
@@ -229,7 +317,7 @@ function abrirPerfil(mentor: MentorExemplo): void {
     </ul>
     <p class="mentor-bio">${mentor.bio}</p>
     <p class="mentor-tags">${tags(mentor.especialidades)}</p>
-    ${mentor.linkedin ? `<div class="selos" style="margin:10px 0">${seloLinkedin(mentor.linkedin)}</div>` : ''}
+    ${redesSociaisHtml(mentor.redes)}
     <div style="margin:10px 0">
       <strong>Contatos</strong>
       ${blocoContatos({
@@ -257,8 +345,8 @@ function abrirSemPlano(): void {
   abrirModal(`
     <div class="modal-header"><h3>Agendar mentoria</h3></div>
     <p class="modal-body">
-      Agendar mentorias é um recurso dos planos <strong>Plus</strong> (1 mentoria por mês)
-      e <strong>Premium</strong> (2 por mês). Faça upgrade do seu plano para agendar.
+      Agendar mentorias é um recurso dos planos <strong>Plus</strong> (2 mentorias por mês)
+      e <strong>Premium</strong> (3 por mês). Faça upgrade do seu plano para agendar.
     </p>
     <div class="modal-footer">
       <button type="button" class="btn btn-outline" data-fechar>Fechar</button>
@@ -318,22 +406,28 @@ function abrirAgendamento(mentor: MentorExemplo): void {
     botao.disabled = true;
     botao.textContent = 'Enviando…';
     try {
-      await api.post('/mentorias', {
-        mentorId: mentor.mentorId,
-        dataHora: new Date(data).toISOString(),
-        tema,
-        mensagem,
-      });
+      if (mentor.demo) {
+        // mentor de exemplo: não existe no banco, então o pedido é só simulado
+        simularMentoria(mentor, new Date(data).toISOString(), tema, mensagem);
+      } else {
+        await api.post('/mentorias', {
+          mentorId: mentor.mentorId,
+          dataHora: new Date(data).toISOString(),
+          tema,
+          mensagem,
+        });
+      }
       abrirModal(`
         <div class="modal-header"><h3>Pedido enviado!</h3></div>
         <p class="modal-body">
           O mentor vai aceitar ou recusar. Acompanhe o status em "Minhas mentorias" abaixo.
+          ${mentor.demo ? '<br /><small class="text-muted">Mentor de exemplo: o pedido é uma simulação para a apresentação.</small>' : ''}
         </p>
         <div class="modal-footer">
           <button type="button" class="btn btn-primary" data-fechar>Ok</button>
         </div>
       `);
-      await atualizarCotaEMinhas();
+      await atualizarCotaEMinhas().catch(() => renderMinhas(lerSimuladas().reverse()));
     } catch (error) {
       erroEl.textContent =
         error instanceof ApiError ? error.message : 'Não foi possível agendar agora.';
@@ -382,7 +476,7 @@ function renderCota(): void {
   if (!cota.limite) {
     cotaEl.innerHTML = `
       <strong>Plano ${plano}:</strong> o plano Básico não inclui mentorias.
-      <a class="btn-link" href="../plano/index.html">Faça upgrade para Plus (1 por mês) ou Premium (2 por mês)</a>.
+      <a class="btn-link" href="../plano/index.html">Faça upgrade para Plus (2 por mês) ou Premium (3 por mês)</a>.
     `;
     return;
   }
@@ -415,7 +509,7 @@ function renderMinhas(lista: Mentoria[]): void {
       const podeCancelar = m.status === 'pendente' || m.status === 'aceita';
       return `
         <div class="card" style="margin-bottom: var(--spacing-sm)">
-          <div class="card-title">${escapeHtml(m.tema)} ${STATUS_LABEL[m.status] ?? ''}</div>
+          <div class="card-title">${escapeHtml(m.tema)} ${STATUS_LABEL[m.status] ?? ''}${m.id < 0 ? ' <span class="badge-eyebrow badge-eyebrow--gray">Simulação</span>' : ''}</div>
           <p class="text-muted">
             Mentor: ${escapeHtml(m.mentorNome)} · ${quando} · ${textoDuracao(m.duracaoMinutos)}
           </p>
@@ -442,10 +536,17 @@ async function atualizarCotaEMinhas(): Promise<void> {
   ]);
   cota = novaCota;
   renderCota();
-  renderMinhas(minhas.slice().reverse());
+  // as simuladas (mentores de exemplo) aparecem junto, marcadas como tal
+  renderMinhas([...minhas, ...lerSimuladas()].reverse());
 }
 
 async function cancelarMentoria(id: number, botao: HTMLButtonElement): Promise<void> {
+  if (id < 0) {
+    // mentoria simulada: só muda no navegador
+    gravarSimuladas(lerSimuladas().map((m) => (m.id === id ? { ...m, status: 'cancelada' as const } : m)));
+    await atualizarCotaEMinhas();
+    return;
+  }
   botao.disabled = true;
   try {
     await api.patch(`/mentorias/${id}/status`, { status: 'cancelada' });
@@ -466,15 +567,24 @@ const exemplosHtml = MENTORES_EXEMPLO.map(renderExemplo).join('');
 listEl.innerHTML = exemplosHtml;
 
 async function init(): Promise<void> {
-  const mentores = await api.get<Mentor[]>('/mentors');
+  const mentores = await api.get<Mentor[]>('/mentors').catch(() => [] as Mentor[]);
   const reais = mentores.filter((m) => !oculto(m)).map(deMentorReal);
-  reais.forEach((m) => perfis.set(m.id, m));
+
+  // mentores de exemplo da demonstração, sem repetir nomes dos reais
+  const nomesReais = new Set(reais.map((m) => m.nome.trim().toLowerCase()));
+  const demos = DEMO_MENTORES.filter((d) => !nomesReais.has((d.nome ?? '').trim().toLowerCase())).map(deMentorDemo);
+
+  const todos = [...reais, ...demos];
+  todos.forEach((m) => perfis.set(m.id, m));
   listEl.innerHTML =
     exemplosHtml +
-    (reais.length
-      ? reais.map(renderExemplo).join('')
+    (todos.length
+      ? todos.map(renderExemplo).join('')
       : '<p class="text-muted">Nenhum mentor cadastrado ainda.</p>');
-  await atualizarCotaEMinhas();
+  // a lista de mentores já está na tela: se a cota falhar, só ela fica de fora
+  await atualizarCotaEMinhas().catch(() => {
+    renderMinhas(lerSimuladas().reverse());
+  });
 }
 
 init().catch((error) => {

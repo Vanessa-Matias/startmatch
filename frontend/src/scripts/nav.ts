@@ -26,8 +26,8 @@ export const NAV_BY_ROLE: Record<
       label: 'Buscar investidores',
     },
     {
-      href: '../investidores-compativeis/index.html',
-      label: 'Investidores compatíveis',
+      href: '../analise-ia/index.html',
+      label: 'Análise com IA',
     },
     {
       href: '../interesses-startup/index.html',
@@ -48,6 +48,10 @@ export const NAV_BY_ROLE: Record<
     {
       href: '../canvas/index.html',
       label: 'Canvas',
+    },
+    {
+      href: '../relatorios/index.html',
+      label: 'Relatórios',
     },
     {
       href: '../eventos/index.html',
@@ -202,6 +206,7 @@ export function renderNav(
   // linhas, para o menu ocupar menos espaço. Estilo em components.css
   // (.nav--hamburger).
   navEl.classList.add('nav--hamburger');
+
   navEl.innerHTML = `
     <button
       type="button"
@@ -246,16 +251,26 @@ export function renderNav(
     setOpen(menu.hidden !== false);
   });
 
+  // fecha ao escolher uma opção (antes ficava aberto durante a troca de tela)
+  menu.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setOpen(false));
+  });
+
+  // "voltar" do navegador restaura a página do cache: garante o menu fechado
+  window.addEventListener('pageshow', () => setOpen(false));
+
   // fecha ao clicar fora do menu ou apertar Esc
   document.addEventListener('click', (event) => {
-    if (!menu.hidden && !navEl.contains(event.target as Node)) {
-      setOpen(false);
+    if (!navEl.contains(event.target as Node)) {
+      if (!menu.hidden) setOpen(false);
     }
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !menu.hidden) {
-      setOpen(false);
-      toggle.focus();
+    if (event.key === 'Escape') {
+      if (!menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
     }
   });
 

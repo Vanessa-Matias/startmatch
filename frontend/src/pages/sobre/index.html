@@ -47,65 +47,199 @@
     <link rel="stylesheet" href="../../styles/perfil.css" />
 
     <style>
-      /* Grid da página Sobre: 2 colunas no computador, 1 no celular.
-         Cards compactos no mesmo padrão de Recursos: ícone ao lado do
-         título e descrição embaixo, em largura total. */
-      .sobre-cards {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--spacing-md);
-        width: 100%;
-        max-width: 960px;
-        margin: 0 auto;
-      }
-      .sobre-cards .card-feature {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: center;
-        align-content: start;
-        column-gap: 12px;
-        row-gap: 6px;
-        padding: 16px 18px;
-      }
-      .sobre-cards .icon-circle {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        margin-bottom: 0;
-      }
-      .sobre-cards .icon-circle {
-        /* mesmo degradê azul→verde claro dos ícones de "Como o match é
-           calculado" (Como funciona), com o traço em azul */
-        background: linear-gradient(135deg, #e8f0ff, #e3f7ea);
-      }
-      .sobre-cards .icon-circle svg {
-        width: 20px;
-        height: 20px;
-        stroke: #2f6feb;
-      }
-      .sobre-cards .card-title {
+      /* Página Sobre: texto corrido (título + parágrafo) e o banner embaixo. */
+      .sobre-texto {
+        max-width: 820px;
         margin: 0;
-        font-size: 1.05rem;
       }
-      .sobre-cards .card-feature > p {
-        grid-column: 1 / -1;
+      .sobre-bloco {
+        display: grid;
+        grid-template-columns: 52px 1fr;
+        column-gap: 18px;
+        align-items: start;
+        padding: 26px 0;
+        border-bottom: 1px solid var(--color-border, rgba(15, 33, 72, 0.12));
+      }
+      .sobre-bloco:first-child {
+        padding-top: 0;
+      }
+      /* mesmo estilo dos ícones do site: quadrado arredondado em degradê azul→verde claro */
+      .sobre-icone {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #e8f0ff, #e3f7ea);
+        box-shadow: 0 6px 16px -10px rgba(47, 111, 235, 0.55);
+      }
+      .sobre-icone svg {
+        width: 26px;
+        height: 26px;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .sobre-icone--azul svg { stroke: #2f6feb; }
+      .sobre-icone--coral svg { stroke: #0284c7; }
+      .sobre-icone--verde svg { stroke: #16a34a; }
+      .sobre-icone--ciano svg { stroke: #0ea5a4; }
+      .sobre-bloco h2 {
+        margin: 2px 0 8px;
+        font-size: 1.5rem;
+        line-height: 1.25;
+      }
+      .sobre-bloco p {
         margin: 0;
         color: var(--color-text-muted);
-        font-size: 0.93rem;
+        font-size: 1.05rem;
+        line-height: 1.75;
+      }
+      .sobre-banner {
+        position: relative;
+        max-width: 1100px;
+        margin: 48px auto 0;
+        border-radius: var(--radius-xl, 20px);
+        overflow: hidden;
+        box-shadow: 0 18px 40px -22px rgba(15, 33, 72, 0.5);
+      }
+      .sobre-banner img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      /* texto sobre o banner (computador: alinhado à esquerda, na área clara) */
+      .sobre-banner-texto {
+        position: absolute;
+        left: 6%;
+        top: 12%;
+        transform: none;
+        width: 32%;
+        text-align: left;
+        color: #0f2148;
+      }
+      /* véu claro só atrás do texto, para ele ler bem sobre a foto */
+      .sobre-banner::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(90deg, rgba(236, 242, 255, 0.85) 0%, rgba(236, 242, 255, 0.55) 30%, rgba(236, 242, 255, 0) 48%);
+      }
+      .sobre-banner-texto .eyebrow {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(47, 111, 235, 0.35);
+        background: rgba(255, 255, 255, 0.65);
+        color: #2f6feb;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .sobre-banner-texto h3 {
+        margin: 0 0 10px;
+        font-family: var(--font-family-display);
+        font-size: clamp(1.3rem, 2.3vw, 2rem);
+        line-height: 1.15;
+        color: #0f2148;
+      }
+      .sobre-banner-texto h3 .destaque {
+        background: linear-gradient(90deg, #2f6feb, #16a34a);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .sobre-banner-texto p {
+        margin: 0;
+        font-size: clamp(0.88rem, 1.2vw, 1.05rem);
         line-height: 1.55;
+        color: #1e2f55;
+      }
+
+      /* computador: texto do banner maior e a frase de apoio em azul e negrito */
+      @media (min-width: 721px) {
+        .sobre-banner-texto {
+          width: 42%;
+        }
+        .sobre-banner-texto h3 {
+          font-size: clamp(1.7rem, 3.3vw, 3rem);
+          margin-bottom: 14px;
+        }
+        .sobre-banner-texto p {
+          color: #16305f;
+          font-weight: 700;
+          font-size: clamp(0.9rem, 1.25vw, 1.1rem);
+          line-height: 1.45;
+        }
+      }
+      /* "tudo num só lugar": mesmo degradê azul → verde de "mais conexão." */
+      .sobre-banner-texto p .destaque {
+        white-space: nowrap;
+        background: linear-gradient(90deg, #2f6feb, #16a34a);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .sobre-banner-texto h3 .destaque {
+        white-space: nowrap;
       }
 
       @media (max-width: 720px) {
-        .sobre-cards {
-          grid-template-columns: 1fr;
-          gap: 12px;
+        .sobre-bloco {
+          grid-template-columns: 44px 1fr;
+          column-gap: 14px;
+          padding: 20px 0;
         }
-        .sobre-cards .card-feature {
-          padding: 14px 16px;
+        .sobre-icone {
+          width: 44px;
+          height: 44px;
+          border-radius: 12px;
         }
-        .sobre-cards .icon-circle {
-          width: 38px;
-          height: 38px;
+        .sobre-icone svg {
+          width: 22px;
+          height: 22px;
+        }
+        .sobre-bloco h2 {
+          font-size: 1.3rem;
+        }
+        .sobre-bloco p {
+          font-size: 1rem;
+          line-height: 1.7;
+        }
+        .sobre-banner {
+          max-width: 460px;
+          margin-top: 32px;
+        }
+        /* celular: texto alinhado à esquerda, no alto do banner */
+        .sobre-banner::before {
+          background: linear-gradient(180deg, rgba(236, 242, 255, 0.92) 0%, rgba(236, 242, 255, 0.8) 28%, rgba(236, 242, 255, 0) 46%);
+        }
+        .sobre-banner-texto {
+          left: 0;
+          right: 0;
+          top: 3.5%;
+          transform: none;
+          width: auto;
+          padding: 0 22px;
+          text-align: left;
+        }
+        .sobre-banner-texto .eyebrow {
+          margin-bottom: 8px;
+          font-size: 0.66rem;
+        }
+        .sobre-banner-texto h3 {
+          font-size: 1.45rem;
+          margin-bottom: 8px;
+        }
+        .sobre-banner-texto p {
+          color: #16305f;
+          font-weight: 700;
+          font-size: 0.9rem;
         }
       }
     </style>
@@ -179,130 +313,84 @@
     <div class="container">
       <div class="spacer-xl"></div>
 
-      <!-- OS 4 CARDS AGORA FICAM NA MESMA GRADE -->
+      <!-- TEXTO PADRÃO (missão, problema, solução, ecossistema) + BANNER EMBAIXO -->
 
-      <div class="sobre-cards">
-        <!-- MISSÃO -->
-
-        <div class="card card-feature sm-reveal">
-          <div class="icon-circle">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#2f6feb"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"></path>
-
-              <path d="M9.5 12.5l2 2 3.5-4"></path>
-            </svg>
+      <div class="sobre-texto">
+        <div class="sobre-bloco sm-reveal">
+          <div class="sobre-icone sobre-icone--azul" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1.2"></circle></svg>
           </div>
-
-          <div class="card-title">Missão</div>
-
-          <p>
+          <div>
+            <h2>Missão</h2>
+            <p>
             Conectar novas startups a investidores-anjo e mentores, encurtando o
             caminho entre grandes ideias e o apoio necessário em capital,
             mentoria e networking.
           </p>
+          </div>
         </div>
 
-        <!-- O PROBLEMA -->
-
-        <div class="card card-feature sm-reveal" style="animation-delay: 0.06s">
-          <div class="icon-circle">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#dc2626"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M12 9v4"></path>
-
-              <path d="M12 17h.01"></path>
-
-              <path
-                d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L14.7 3.86a2 2 0 0 0-3.4 0z"
-              ></path>
-            </svg>
+        <div class="sobre-bloco sm-reveal">
+          <div class="sobre-icone sobre-icone--coral" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L14.7 3.86a2 2 0 0 0-3.4 0z"></path></svg>
           </div>
-
-          <div class="card-title">O problema</div>
-
-          <p class="text-muted">
+          <div>
+            <h2>O problema</h2>
+            <p>
             Startups em estágio inicial têm dificuldade em encontrar
             investidores e mentores alinhados ao seu segmento e estágio de
             maturidade. Investidores, por sua vez, gastam tempo garimpando
             oportunidades sem um canal estruturado de descoberta e triagem.
           </p>
+          </div>
         </div>
 
-        <!-- A SOLUÇÃO -->
-
-        <div class="card card-feature sm-reveal" style="animation-delay: 0.12s">
-          <div class="icon-circle">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#16a34a"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="12" cy="12" r="9"></circle>
-
-              <path d="M9 12l2 2 4-4"></path>
-            </svg>
+        <div class="sobre-bloco sm-reveal">
+          <div class="sobre-icone sobre-icone--verde" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 18h6"></path><path d="M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"></path></svg>
           </div>
-
-          <div class="card-title">A solução</div>
-
-          <p class="text-muted">
+          <div>
+            <h2>A solução</h2>
+            <p>
             Uma plataforma de matchmaking: cada lado cria um perfil detalhado,
             busca com filtros relevantes (segmento, estágio, localização, faixa
             de investimento) e demonstra interesse. Quando o interesse é mútuo,
             nasce um match — e a conversa começa dentro da própria plataforma.
           </p>
+          </div>
         </div>
 
-        <!-- ECOSSISTEMA PORTO DIGITAL -->
-
-        <div class="card card-feature sm-reveal" style="animation-delay: 0.18s">
-          <div class="icon-circle">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#2f6feb"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M3 21V8l9-5 9 5v13"></path>
-
-              <path d="M9 21v-6h6v6"></path>
-            </svg>
+        <div class="sobre-bloco sm-reveal">
+          <div class="sobre-icone sobre-icone--ciano" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"></circle><circle cx="5" cy="6" r="2"></circle><circle cx="19" cy="6" r="2"></circle><circle cx="5" cy="18" r="2"></circle><circle cx="19" cy="18" r="2"></circle><path d="M10.2 10.2 6.5 7.5M13.8 10.2l3.7-2.7M10.2 13.8l-3.7 2.7M13.8 13.8l3.7 2.7"></path></svg>
           </div>
-
-          <div class="card-title">Ecossistema de Inovação</div>
-
-          <p>
+          <div>
+            <h2>Ecossistema de Inovação</h2>
+            <p>
             O StartMatch nasce a partir do ecossistema local de startups e
             economia criativa. Mentores vinculados a empresas parceiras do
             ecossistema têm condições especiais na plataforma, reforçando a rede
             de apoio regional.
           </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sobre-banner sm-reveal">
+        <picture>
+          <source media="(max-width: 720px)" srcset="/imagens/banner.missa.mobile.png" />
+          <img
+            src="/imagens/banner.missao.png"
+            alt="Equipe sorrindo e trabalhando junto em um notebook"
+            width="1672"
+            height="941"
+            loading="lazy"
+          />
+        </picture>
+        <div class="sobre-banner-texto">
+          <span class="eyebrow">Nossa missão</span>
+          <h3>Menos garimpo,<br /><span class="destaque">mais conexão.</span></h3>
+          <p>Startups, investidores e mentores, <span class="destaque">tudo num só lugar.</span></p>
         </div>
       </div>
 
@@ -319,6 +407,7 @@
       <div class="container">
         <p class="copy copy-rights">
           © 2026 StartMatch. Todos os direitos reservados.
+          · <a href="../termos/index.html">Termos e Privacidade</a>
         </p>
       </div>
     </footer>

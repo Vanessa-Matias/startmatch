@@ -15,6 +15,7 @@ import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   AnaliseCompatibilidadeDto,
+  RecomendarInvestidoresDto,
   RecomendarStartupsDto,
 } from './dto/analise-compatibilidade.dto';
 import {
@@ -59,6 +60,20 @@ export interface DestaqueRecomendacao {
   origemJustificativa: 'ia' | 'regras';
 }
 
+// Visão da startup: mesmo formato, com o id do investidor.
+export type DestaqueInvestidor = Omit<DestaqueRecomendacao, 'startupId'> & {
+  investidorId: number;
+};
+
+export interface RecomendacaoInvestidoresResposta {
+  analisadas: number;
+  resumo: Record<Decisao, number>;
+  destaques: DestaqueInvestidor[];
+  modelo: string | null;
+  aviso: string | null;
+  limitacao: string;
+}
+
 export interface RecomendacaoResposta {
   analisadas: number;
   resumo: Record<Decisao, number>;
@@ -90,6 +105,9 @@ const REGRAS_DE_ESCRITA = [
 const PROMPT_UMA = `${REGRAS_DE_ESCRITA} Escreva de 2 a 4 frases. A decisão final é sempre de uma pessoa: termine lembrando o que ela deve revisar, em uma frase curta.`;
 
 const PROMPT_VARIAS = `${REGRAS_DE_ESCRITA} Você receberá uma lista de startups. Para CADA uma, escreva 2 frases de justificativa. Responda SOMENTE com um JSON no formato [{"id": número, "justificativa": "texto"}], sem nenhum texto fora do JSON.`;
+
+// Visão da startup: a mesma verificação, mas o leitor é a STARTUP e a lista é de investidores.
+const PROMPT_INVESTIDORES = `${REGRAS_DE_ESCRITA} Agora quem lê é a STARTUP. Você receberá uma lista de INVESTIDORES avaliados para essa mesma startup. Para CADA investidor, escreva 2 frases explicando à startup por que esse investidor combina (ou o que falta revisar), citando segmento, estágio aceito, faixa de investimento e localização. Responda SOMENTE com um JSON no formato [{"id": número, "justificativa": "texto"}], sem nenhum texto fora do JSON.`;
 
 @Injectable()
 export class AiAnalysisService {
@@ -255,6 +273,122 @@ export class AiAnalysisService {
         pendencias: d.verificacao.pendencias,
         evidencias: d.verificacao.evidencias,
         justificativa: textoIa ?? justificativaPorRegras(d.verificacao, d.nome),
+        origemJustificativa: textoIa ? 'ia' : 'regras',
+      };
+    });
+
+    return {
+      analisadas: avaliadas.length,
+      resumo,
+      destaques,
+      modelo,
+      aviso,
+      limitacao: LIMITACAO,
+    };
+  }
+
+  // ----------------------------------------------------------------------
+  // Uma startup x vários investidores (botão "Analisar com IA" da startup)
+  // Mesmas regras (verificarRegras) e mesma IA; só muda quem é comparado.
+  // ----------------------------------------------------------------------
+  async recomendarInvestidores(
+    usuarioId: number,
+    dto: RecomendarInvestidoresDto,
+  ): Promise<RecomendacaoInvestidoresResposta> {
+    this.verificarLimite(usuarioId);
+
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    const { startup } = dto;
+    const consultaCnpj = startup.situacaoCnpj
+      ? {
+          situacao: startup.situacaoCnpj,
+          fonte: 'Receita Federal (consulta simulada)',
+          data: hoje,
+        }
+      : null;
+
+    const avaliadas = dto.investidores.map((inv) => {
+      const { id, ...investidor } = inv;
+      const entrada = {
+        startup,
+        investidor,
+        consultaCnpj,
+        documento: startup.documento ?? null,
+      } as unknown as EntradaAnalise;
+      const verificacao = verificarRegras(entrada);
+      return {
+        id,
+        nome: inv.nome || `Investidor ${id}`,
+        verificacao,
+        score: pontuar(verificacao),
+      };
+    });
+
+    const resumo: Record<Decisao, number> = {
+      sugerir_conversa: 0,
+      pendencia: 0,
+      nao_recomendar: 0,
+    };
+    avaliadas.forEach((a) => (resumo[a.verificacao.decisao] += 1));
+
+    const destaquesBase = avaliadas
+      .map((a) => ({ ...a, decisao: a.verificacao.decisao }))
+      .filter((a) =>
+        dto.mostrar
+          ? a.decisao === dto.mostrar
+          : a.decisao !== 'nao_recomendar',
+      )
+      .sort(compararParaRanking)
+      .slice(0, dto.mostrar ? MAX_FILTRADAS : MAX_DESTAQUES);
+
+    let textos = new Map<number, string>();
+    let modelo: string | null = null;
+    let aviso: string | null = null;
+    const chave = this.config.get<string>('GROQ_API_KEY');
+
+    if (destaquesBase.length > 0) {
+      if (!chave) {
+        aviso =
+          'IA não configurada neste ambiente. Mostrando as justificativas geradas pelas regras.';
+      } else {
+        const nomeModelo = this.nomeDoModelo();
+        try {
+          const bruto = await this.chamarModelo(
+            chave,
+            nomeModelo,
+            PROMPT_INVESTIDORES,
+            `Startup: ${startup.nome}\nInvestidores (JSON):\n${JSON.stringify(
+              destaquesBase.map((d) => ({
+                id: d.id,
+                investidor: d.nome,
+                ...this.resumoParaModelo(startup.nome, d.verificacao),
+              })),
+            )}`,
+            2000,
+          );
+          textos = this.lerJustificativas(bruto);
+          if (textos.size > 0) modelo = nomeModelo;
+          else aviso = 'A IA respondeu em um formato inesperado. Mostrando as justificativas geradas pelas regras.';
+        } catch (erro) {
+          this.registrarFalha(erro);
+          aviso =
+            'A IA não respondeu agora (limite de uso ou instabilidade). Mostrando as justificativas geradas pelas regras.';
+        }
+      }
+    }
+
+    const destaques: DestaqueInvestidor[] = destaquesBase.map((d) => {
+      const textoIa = textos.get(d.id);
+      return {
+        investidorId: d.id,
+        nome: d.nome,
+        decisao: d.decisao,
+        decisaoLabel: DECISAO_LABEL[d.decisao],
+        score: d.score,
+        regras: d.verificacao.regras,
+        pendencias: d.verificacao.pendencias,
+        evidencias: d.verificacao.evidencias,
+        justificativa: textoIa ?? justificativaPorRegras(d.verificacao, startup.nome),
         origemJustificativa: textoIa ? 'ia' : 'regras',
       };
     });

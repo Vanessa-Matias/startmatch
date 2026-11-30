@@ -9,6 +9,8 @@
 import { api, ApiError } from '../../scripts/api';
 import { requireAuth } from '../../scripts/auth';
 import { renderNav } from '../../scripts/nav';
+import { avatarImg } from '../../scripts/avatars';
+import { DEMO_STARTUPS } from '../../scripts/demoData';
 import { abrirModalMatch, iniciais } from '../../scripts/matchModal';
 import { escapeHtml } from '../../scripts/investidor';
 import type { Interesse, Match, Startup } from '../../scripts/types';
@@ -265,9 +267,11 @@ function renderizarStartups(
     card.innerHTML = `
       <div class="investor-card-header">
         <div class="investor-info">
-          <h3>${escapeHtml(startup.nome)}</h3>
-
-          <p>${escapeHtml(startup.empresa)}</p>
+          ${avatarImg(startup.nome, { tipo: 'startup', tamanho: 44 })}
+          <div>
+            <h3>${escapeHtml(startup.nome)}</h3>
+            <p>${escapeHtml(startup.empresa)}</p>
+          </div>
         </div>
       </div>
 
@@ -279,8 +283,8 @@ function renderizarStartups(
       <div class="investor-card-actions">
         ${
           startup.jaMatch
-            ? `<span style="color:#15803d;font-weight:600;font-size:0.85rem">Match aceito!</span>
-               <a class="btn-ver" href="../matches/index.html" style="text-decoration:none">Ver matches</a>`
+            ? `<span class="match-aceito">Match aceito!</span>
+               <a class="btn-ver" href="../matches/index.html">Ver matches</a>`
             : `<button class="btn-ver" type="button">Ver Perfil</button>
                <button class="btn-aceitar" type="button">Aceitar</button>
                <button class="btn-recusar" type="button">Recusar</button>`
@@ -389,6 +393,20 @@ async function aceitarPerfil(
   actions.querySelectorAll('button').forEach((botao) => {
     (botao as HTMLButtonElement).disabled = true;
   });
+
+  if (startup.startupId < 0) {
+    startup.jaMatch = true;
+    salvarEFiltrar();
+    abrirModalMatch({
+      iniciaisVoce: iniciais(usuario.nome),
+      iniciaisOutro: iniciais(startup.nome),
+      nomeOutro: startup.nome,
+      score: 84,
+      hrefMatches: '../matches/index.html',
+      simulado: true,
+    });
+    return;
+  }
 
   try {
     try {
@@ -510,6 +528,18 @@ async function carregarInteresses(): Promise<void> {
         ? error.message
         : 'Erro ao carregar os interesses.';
   } finally {
+    // demonstração: sem interesses recebidos (ou sem API), mostra 3 simulados
+    if (!startupsData.length) {
+      erroCarga = '';
+      startupsData = DEMO_STARTUPS.slice(0, 3).map((st, i) => ({
+        id: `simulado-${i}`,
+        startupId: -(i + 1),
+        nome: st.nomeFantasia,
+        empresa: `${ESTAGIO_LABEL[st.estagio] ?? st.estagio} · ${st.cidade}/${st.uf}`,
+        segmentos: (st.segmentos ?? []).map((seg) => seg.nome),
+        jaMatch: false,
+      }));
+    }
     carregando = false;
     salvarEFiltrar();
   }

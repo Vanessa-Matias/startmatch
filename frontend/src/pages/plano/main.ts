@@ -12,6 +12,8 @@ import { api, ApiError } from '../../scripts/api';
 import { requireAuth } from '../../scripts/auth';
 import { renderNav } from '../../scripts/nav';
 import { createPayment } from '../../scripts/payment';
+import { checklistHtml, planosDe, type PlanoDef } from '../../scripts/planos';
+import { definirPlanoSimulado, planoEfetivo } from '../../scripts/perfilExtra';
 import type {
   Investidor,
   PlanoAssinatura,
@@ -35,7 +37,27 @@ renderNav(
 );
 
 const planoAtualEl =
-  document.getElementById('plano-atual') as HTMLSpanElement;
+  document.getElementById('plano-atual') as HTMLElement;
+
+const donoPlano = usuario.tipo === 'startup' ? 'startup' : 'investidor';
+
+/** Nome do último plano escolhido (para aplicar depois do pagamento simulado). */
+let ultimoPlanoEscolhido = '';
+
+/** Card "Plano atual" no mesmo visual dos cards de plano (cor do nível). */
+function renderPlanoAtual(plano: PlanoAssinatura): void {
+  const def = planosDe(donoPlano).find((p) => p.plano === plano);
+  if (!def) return;
+  planoAtualEl.className = `card plan-card plan-card--${def.classe} plano-atual-card`;
+  planoAtualEl.innerHTML = `
+    <div class="plano-atual-topo">
+      <span class="plano-atual-rotulo">Plano atual</span>
+      <span class="${def.badge}">${def.nome}</span>
+    </div>
+    <p class="plano-atual-texto">Você está no plano <strong>${def.nome}</strong> · ${def.preco}</p>
+    <p class="plano-atual-resumo text-muted">${def.resumo}</p>
+  `;
+}
 
 const comparacaoEl =
   document.getElementById('planos-comparacao') as HTMLDivElement;
@@ -46,7 +68,16 @@ const errorEl =
 const pagamento = createPayment(
   document.getElementById('pagamento-area') as HTMLElement,
   {
-    onPaid: () => marcarSelecionado(''),
+    onPaid: () => {
+      marcarSelecionado('');
+      // pagamento simulado: o plano escolhido vira o plano atual da demonstração
+      const escolhido = planosDe(donoPlano).find((p) => p.nome === ultimoPlanoEscolhido)?.plano;
+      if (escolhido) {
+        definirPlanoSimulado(donoPlano, escolhido);
+        renderPlanoAtual(escolhido);
+        renderComparacao(escolhido);
+      }
+    },
   },
 );
 
@@ -56,61 +87,6 @@ const pagamento = createPayment(
  * ================================
  * badge: classe do badge do nome do plano.
  */
-
-interface Plano {
-  nome: string;
-  preco: string;
-  detalhe: string;
-  badge: string;
-}
-
-const PLANOS_STARTUP: Plano[] = [
-  {
-    nome: 'Básico',
-    preco: 'Grátis',
-    badge: 'badge-plan badge-plan--gray',
-    detalhe:
-      'Perfil da startup, até 3 interesses por mês e conversa com o investidor depois do match.',
-  },
-  {
-    nome: 'Plus',
-    preco: 'R$ 550/mês',
-    badge: 'badge-plan badge-plan--blue',
-    detalhe:
-      'Interesses ilimitados e 1 mentoria por mês com mentores da rede.',
-  },
-  {
-    nome: 'Premium',
-    preco: 'R$ 800/mês',
-    badge: 'badge-plan badge-plan--green',
-    detalhe:
-      'Tudo do Plus + prioridade no match, destaque na seção Premium dos investidores, relatório de compatibilidade, selo "verificado" e 2 mentorias por mês.',
-  },
-];
-
-const PLANOS_INVESTIDOR: Plano[] = [
-  {
-    nome: 'Básico',
-    preco: 'Grátis',
-    badge: 'badge-plan badge-plan--gray',
-    detalhe:
-      'Dashboard simples, até 3 interesses por mês e filtros básicos de busca.',
-  },
-  {
-    nome: 'Plus',
-    preco: 'R$ 700/mês',
-    badge: 'badge-plan badge-plan--blue',
-    detalhe:
-      'Dashboard completo, filtros avançados e interesses ilimitados.',
-  },
-  {
-    nome: 'Premium',
-    preco: 'R$ 1.200/mês',
-    badge: 'badge-plan badge-plan--green',
-    detalhe:
-      'Tudo do Plus + seção Premium com aviso de novas startups compatíveis, relatórios e exportação de listas.',
-  },
-];
 
 /*
  * ================================
@@ -130,6 +106,7 @@ function marcarSelecionado(nome: string): void {
 }
 
 function selecionarPlano(nome: string, preco: string): void {
+  ultimoPlanoEscolhido = nome;
   marcarSelecionado(nome);
   pagamento.open(`Plano ${nome} — ${preco}`, nome);
 }
@@ -141,29 +118,19 @@ function selecionarPlano(nome: string, preco: string): void {
  */
 
 function renderComparacao(planoAtual: PlanoAssinatura): void {
-  let planos: Plano[];
-
-  if (usuario.tipo === 'startup') {
-    planos = PLANOS_STARTUP;
-  } else {
-    planos = PLANOS_INVESTIDOR;
-  }
-
-  const nomeAtualNormalizado = planoAtual.toLowerCase();
+  const planos: PlanoDef[] = planosDe(usuario.tipo === 'startup' ? 'startup' : 'investidor');
 
   comparacaoEl.innerHTML = `
     <div class="grid plan-grid">
       ${planos
         .map((plano) => {
-          const ativo = plano.nome.toLowerCase() === nomeAtualNormalizado;
+          const ativo = plano.plano === planoAtual.toLowerCase();
 
           // O Básico é gratuito: não abre pagamento.
-          const planoGratuito = plano.nome === 'Básico';
-
           let acao = '';
           if (ativo) {
             acao = '<span class="badge badge-success">Plano atual</span>';
-          } else if (!planoGratuito) {
+          } else if (plano.plano !== 'basico') {
             acao = `
               <button
                 type="button"
@@ -178,7 +145,7 @@ function renderComparacao(planoAtual: PlanoAssinatura): void {
 
           return `
             <div
-              class="card plan-card ${ativo ? 'plan-current' : ''}"
+              class="card plan-card plan-card--${plano.classe} ${ativo ? 'plan-current' : ''}"
               data-plano="${plano.nome}"
             >
               <div class="card-title plan-head">
@@ -186,7 +153,8 @@ function renderComparacao(planoAtual: PlanoAssinatura): void {
                 <span class="plan-price">${plano.preco}</span>
               </div>
 
-              <p class="text-muted">${plano.detalhe}</p>
+              <p class="plan-resumo">${plano.resumo}</p>
+              ${checklistHtml(plano)}
 
               ${acao ? `<div class="plan-actions">${acao}</div>` : ''}
             </div>
@@ -221,12 +189,11 @@ async function init(): Promise<void> {
 
   const path = usuario.tipo === 'startup' ? '/startups/me' : '/investors/me';
 
-  const perfil = await api.get<Startup | Investidor>(path);
+  // mesmo plano que o painel mostra (na demonstração, startup e investidor estão no Premium)
+  const perfil = await api.get<Startup | Investidor>(path).catch(() => null);
+  const planoAtual = planoEfetivo(donoPlano, perfil?.planoAssinatura);
 
-  const planoAtual = perfil.planoAssinatura;
-
-  planoAtualEl.textContent = planoAtual;
-
+  renderPlanoAtual(planoAtual);
   renderComparacao(planoAtual);
 }
 

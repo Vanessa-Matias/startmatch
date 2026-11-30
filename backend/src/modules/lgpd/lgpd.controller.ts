@@ -15,6 +15,10 @@ import type { RequestUser } from '../../common/interfaces';
 import { LgpdService } from './lgpd.service';
 import { CreateConsentDto } from './dto/create-consent.dto';
 import { ConsentResponseDto } from './dto/consent-response.dto';
+import {
+  CreateSolicitacaoDto,
+  SolicitacaoResponseDto,
+} from './dto/create-solicitacao.dto';
 
 @ApiTags('lgpd')
 @ApiBearerAuth()
@@ -40,5 +44,17 @@ export class LgpdController {
   ): Promise<ConsentResponseDto[]> {
     const consentimentos = await this.lgpdService.findByUser(user.id);
     return plainToInstance(ConsentResponseDto, consentimentos);
+  }
+
+  @ApiOperation({
+    summary:
+      'Registra um pedido do titular (acesso aos dados ou exclusão da conta)',
+  })
+  @Post('solicitacoes')
+  async solicitar(
+    @CurrentUser() user: RequestUser,
+    @Body() dto: CreateSolicitacaoDto,
+  ): Promise<SolicitacaoResponseDto> {
+    return this.lgpdService.registrarSolicitacao(user.id, dto);
   }
 }

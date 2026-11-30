@@ -10,6 +10,7 @@ import { InterestsService } from './interests.service';
 import { InterestsController } from './interests.controller';
 import { StartupsModule } from '../startups/startups.module';
 import { InvestorsModule } from '../investors/investors.module';
+import { AuditModule } from '../audit/audit.module';
 import { MatchesModule } from '../matches/matches.module';
 
 @Module({
@@ -18,6 +19,7 @@ import { MatchesModule } from '../matches/matches.module';
     StartupsModule,
     InvestorsModule,
     MatchesModule,
+    AuditModule,
   ],
   controllers: [InterestsController],
   providers: [InterestsService],

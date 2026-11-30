@@ -3,7 +3,7 @@
   ================
   Tela de chat em duas colunas: lista de conversas à esquerda (#conversas-list) e a
   janela de mensagens à direita (#chat-box + formulário de envio). É a tela com mais
-  CSS próprio no <style> — as outras telas usam só as classes de global.css e
+  CSS próprio no bloco de estilos — as outras telas usam só as classes de global.css e
   components.css, mas essa precisa de um layout de chat específico (bolhas de
   mensagem, cores diferentes para "minha mensagem" vs. mensagem recebida).
 
@@ -214,8 +214,8 @@
               placeholder="Escreva uma mensagem…"
               disabled
             />
-            <button class="btn btn-primary" type="submit" disabled>
-              Enviar
+            <button class="btn-enviar" type="submit" disabled aria-label="Enviar mensagem">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.99.99 0 00-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg>
             </button>
           </form>
         </div>

@@ -16,6 +16,8 @@ import { Interesse } from './entities/interesse.entity';
 import {
   OrigemInteresse,
   PlanoAssinatura,
+  ResultadoAuditoria,
+  TipoEventoAuditoria,
   TipoUsuario,
 } from '../../common/enums';
 import {
@@ -25,6 +27,7 @@ import {
 import { StartupsService } from '../startups/startups.service';
 import { InvestorsService } from '../investors/investors.service';
 import { MatchesService } from '../matches/matches.service';
+import { AuditService } from '../audit/audit.service';
 import { CreateInterestDto } from './dto/create-interest.dto';
 
 @Injectable()
@@ -35,6 +38,7 @@ export class InterestsService {
     private readonly startupsService: StartupsService,
     private readonly investorsService: InvestorsService,
     private readonly matchesService: MatchesService,
+    private readonly auditService: AuditService,
   ) {}
 
   async create(
@@ -97,10 +101,28 @@ export class InterestsService {
     });
     // >> Procura se o outro lado já tinha demonstrado interesse.
 
+    await this.auditService.registrar({
+      usuarioId: callerId,
+      tipoEvento: TipoEventoAuditoria.INTERESSE,
+      evento: 'Manifestação de interesse',
+      acao:
+        origem === OrigemInteresse.STARTUP
+          ? `Startup ${startupId} manifestou interesse no investidor ${investidorId}`
+          : `Investidor ${investidorId} manifestou interesse na startup ${startupId}`,
+      resultado: ResultadoAuditoria.SUCESSO,
+    });
+
     if (mutuo) {
       // >> Os dois lados têm interesse? Então é um MATCH!
       await this.matchesService.createIfNotExists(startupId, investidorId);
       // >> Cria o match e salva no banco (matches.service.ts).
+      await this.auditService.registrar({
+        usuarioId: callerId,
+        tipoEvento: TipoEventoAuditoria.MATCH,
+        evento: 'Match criado',
+        acao: `Match entre a startup ${startupId} e o investidor ${investidorId}`,
+        resultado: ResultadoAuditoria.SUCESSO,
+      });
     }
 
     return interesse;

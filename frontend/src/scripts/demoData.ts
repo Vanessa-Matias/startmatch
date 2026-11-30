@@ -12,6 +12,7 @@
 // qualquer semelhança com pessoas reais é coincidência.
 
 import type { Genero } from './avatars';
+import { DEMO_INVESTIDORES_EXTRAS, DEMO_STARTUPS_EXTRAS } from './demoExtras';
 import type { EstagioStartup, Investidor, Startup } from './types';
 
 export interface DemoInvestidor extends Investidor {
@@ -40,7 +41,7 @@ export interface DemoStartup extends Startup {
 let proximoId = 9000;
 const novoId = (): number => (proximoId += 1);
 
-export const DEMO_INVESTIDORES: DemoInvestidor[] = [
+const INVESTIDORES_BASE: DemoInvestidor[] = [
   {
     id: novoId(),
     slug: 'carlos-menezes',
@@ -206,7 +207,7 @@ export const DEMO_INVESTIDORES: DemoInvestidor[] = [
   },
 ];
 
-export const DEMO_STARTUPS: DemoStartup[] = [
+const STARTUPS_BASE: DemoStartup[] = [
   {
     id: novoId(),
     slug: 'agrosense',
@@ -290,10 +291,22 @@ export const DEMO_STARTUPS: DemoStartup[] = [
   },
 ];
 
+/** Todos os investidores de demonstração (12). */
+export const DEMO_INVESTIDORES: DemoInvestidor[] = [...INVESTIDORES_BASE, ...DEMO_INVESTIDORES_EXTRAS];
+
+/** Todas as startups de demonstração (20). */
+export const DEMO_STARTUPS: DemoStartup[] = [...STARTUPS_BASE, ...DEMO_STARTUPS_EXTRAS];
+
 export function demoInvestidor(slug: string): DemoInvestidor | undefined {
   return DEMO_INVESTIDORES.find((i) => i.slug === slug);
 }
 
 export function demoStartup(slug: string): DemoStartup | undefined {
   return DEMO_STARTUPS.find((s) => s.slug === slug);
+}
+
+/** Junta as startups reais com as de exemplo, sem repetir nomes. */
+export function juntarStartupsDemo(reais: Startup[]): Startup[] {
+  const nomes = new Set(reais.map((s) => s.nomeFantasia.trim().toLowerCase()));
+  return [...reais, ...DEMO_STARTUPS.filter((d) => !nomes.has(d.nomeFantasia.trim().toLowerCase()))];
 }

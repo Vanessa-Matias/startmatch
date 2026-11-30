@@ -8,6 +8,7 @@
 import { api } from '../../scripts/api';
 import { requireAuth } from '../../scripts/auth';
 import { renderNav } from '../../scripts/nav';
+import { redesSociaisHtml } from '../../scripts/redesSociais';
 import { avatarImg, type Genero } from '../../scripts/avatars';
 import { escapeHtml, TIPO_INVESTIDOR_LABEL } from '../../scripts/investidor';
 import { reduzirFoto } from '../../scripts/mentorDemo';
@@ -21,7 +22,7 @@ import {
   salvarExtraInvestidor,
   type ExtraInvestidor,
 } from '../../scripts/perfilExtra';
-import { PLANOS_INVESTIDOR_INFO, planosOpcoesHtml, seloLinkedin, seloPlano, seloVerificado } from '../../scripts/perfilUi';
+import { PLANOS_INVESTIDOR_INFO, planosOpcoesHtml, seloPlano, seloVerificado } from '../../scripts/perfilUi';
 import { UFS } from '../../scripts/ufs';
 import { iniciarAssistente } from '../../scripts/wizard';
 import type { EstagioStartup, Investidor, PlanoAssinatura, Segmento } from '../../scripts/types';
@@ -40,6 +41,9 @@ const btnRemoverFoto = document.getElementById('remover-foto') as HTMLButtonElem
 const campo = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const nomeEl = campo<HTMLInputElement>('nome');
 const linkedinEl = campo<HTMLInputElement>('linkedin');
+const youtubeEl = campo<HTMLInputElement>('youtube');
+const instagramEl = campo<HTMLInputElement>('instagram');
+const siteEl = campo<HTMLInputElement>('site');
 const telefoneEl = campo<HTMLInputElement>('telefone');
 const emailEl = campo<HTMLInputElement>('email');
 const ticketMinEl = campo<HTMLInputElement>('ticketMin');
@@ -73,6 +77,9 @@ function lerFormulario(): ExtraInvestidor {
     telefone: telefoneEl.value.trim(),
     email: emailEl.value.trim(),
     linkedin: linkedinEl.value.trim() || 'https://www.linkedin.com/',
+    youtube: youtubeEl.value.trim(),
+    instagram: instagramEl.value.trim(),
+    site: siteEl.value.trim(),
     bio: bioEl.value.trim(),
     procura: procuraEl.value.trim(),
     genero: generoSelecionado(),
@@ -108,7 +115,7 @@ function desenharPrevia(): void {
         <p class="previa-cargo">${TIPO_INVESTIDOR_LABEL[investidor.tipo]} · ${escapeHtml(e.cidade)}/${escapeHtml(e.uf)}</p>
       </div>
     </div>
-    <div class="selos">${seloVerificado()}${seloLinkedin(e.linkedin)}${seloPlano(e.plano)}</div>
+    <div class="selos">${seloVerificado()}${seloPlano(e.plano)}</div>
     <p>${escapeHtml(e.bio)}</p>
     <ul class="previa-info">
       <li><strong>Ticket:</strong> ${dinheiroCurto(e.ticketMin)} a ${dinheiroCurto(e.ticketMax)}</li>
@@ -116,6 +123,7 @@ function desenharPrevia(): void {
       <li><strong>Estágio:</strong> ${e.estagios.length ? e.estagios.map((s) => ESTAGIO_LABEL[s]).join(', ') : '—'}</li>
       <li><strong>Contatos:</strong> ${e.mostrarContatos ? 'visíveis para startups Plus e Premium' : 'protegidos (você não autorizou)'}</li>
     </ul>
+    ${redesSociaisHtml(e)}
   `;
   fotoSlot.innerHTML = avatarImg(nome, { genero: e.genero, foto: e.foto, tamanho: 96 });
   btnRemoverFoto.hidden = !fotoAtual;
@@ -124,6 +132,9 @@ function desenharPrevia(): void {
 function preencher(e: ExtraInvestidor): void {
   nomeEl.value = e.nome;
   linkedinEl.value = e.linkedin;
+  youtubeEl.value = e.youtube;
+  instagramEl.value = e.instagram;
+  siteEl.value = e.site;
   telefoneEl.value = e.telefone;
   emailEl.value = e.email;
   ticketMinEl.value = String(e.ticketMin);
@@ -136,7 +147,7 @@ function preencher(e: ExtraInvestidor): void {
   fotoAtual = e.foto;
   form.querySelector<HTMLInputElement>(`input[name="genero"][value="${e.genero}"]`)!.checked = true;
   escolhas(estagiosEl, 'estagio', ESTAGIOS.map((s) => ({ valor: s, rotulo: ESTAGIO_LABEL[s] })), e.estagios);
-  planosEl.innerHTML = planosOpcoesHtml('plano', planoSimulado('investidor') ?? e.plano, PLANOS_INVESTIDOR_INFO);
+  planosEl.innerHTML = planosOpcoesHtml('plano', planoSimulado('investidor'), PLANOS_INVESTIDOR_INFO);
 }
 
 async function init(): Promise<void> {

@@ -27,7 +27,7 @@ const texto = (id: string, valor: string) => {
 };
 
 // Meta de sessões por mês (referência visual da tela)
-const META_MENSAL = 5;
+const META_MENSAL = 8;
 
 function atualizarResumo(): void {
   const totalSessoes = SESSOES_REALIZADAS.length;

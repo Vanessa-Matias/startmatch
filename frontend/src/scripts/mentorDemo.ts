@@ -14,6 +14,7 @@
 //     abaixo. Aceitar/recusar/realizar chama PATCH /mentorias/:id/status.
 
 import { api } from './api';
+import { REDES_SIMULADAS } from './redesSociais';
 import type { Mentoria, ModalidadeMentor } from './types';
 
 // ---------------------------------------------------------------------------
@@ -57,6 +58,10 @@ export interface PerfilExtraMentor {
   emailContato: string;
   /** "Eu concordo em mostrar meus dados pessoais": só então telefone e e-mail aparecem. */
   mostrarContatos: boolean;
+  /** Redes sociais (cards em "Ver perfil"). */
+  youtube: string;
+  instagram: string;
+  site: string;
 }
 
 export const MODALIDADE_LABEL: Record<Modalidade, string> = {
@@ -70,11 +75,15 @@ const PERFIL_VAZIO: PerfilExtraMentor = {
   cargo: '',
   empresa: '',
   anosExperiencia: null,
-  linkedin: '',
+  // redes simuladas na demonstração: o mentor troca pelos links dele no Perfil
+  linkedin: REDES_SIMULADAS.linkedin,
   foto: '',
   telefone: '',
   emailContato: '',
   mostrarContatos: false,
+  youtube: REDES_SIMULADAS.youtube,
+  instagram: REDES_SIMULADAS.instagram,
+  site: REDES_SIMULADAS.site,
 };
 
 export function lerPerfilExtra(mentorId: number): PerfilExtraMentor {
@@ -206,9 +215,103 @@ function paraSessao(m: Mentoria): SessaoRealizada {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Mentorias SIMULADAS (demonstração)
+// Usadas quando a API não responde ou o mentor ainda não tem nenhuma mentoria:
+// assim Dashboard, Solicitações, Agenda, Histórico e Certificados nunca ficam
+// vazios nem mostram erro. Ids negativos = simulados (não vão para a API).
+// ---------------------------------------------------------------------------
+
+function diaRelativo(dias: number, horaDoDia: number, minuto = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + dias);
+  d.setHours(horaDoDia, minuto, 0, 0);
+  return d.toISOString();
+}
+
+function mentoriaSimulada(
+  id: number,
+  startupNome: string,
+  cidade: string,
+  uf: string,
+  tema: string,
+  dataHora: string,
+  status: Mentoria['status'],
+  modalidade: ModalidadeMentor,
+  duracaoMinutos: number,
+  mensagem = '',
+): Mentoria {
+  const ano = new Date(dataHora).getFullYear();
+  return {
+    id,
+    mentorId: 0,
+    mentorNome: '',
+    mentorUsuarioId: 0,
+    startupId: 0,
+    startupNome,
+    startupUsuarioId: 0,
+    startupCidade: cidade,
+    startupUf: uf,
+    tema,
+    dataHora,
+    status,
+    modalidade,
+    duracaoMinutos,
+    mensagem,
+    codigoCertificado: status === 'realizada' ? `SM-MENT-${ano}-${String(Math.abs(id)).padStart(4, '0')}` : null,
+    realizadaEm: status === 'realizada' ? dataHora : null,
+    criadoEm: dataHora,
+  };
+}
+
+function mentoriasSimuladas(): Mentoria[] {
+  return [
+    // pendentes (Solicitações)
+    mentoriaSimulada(-101, 'AgroSense', 'Petrolina', 'PE', 'Pitch para investidores', diaRelativo(3, 18), 'pendente', 'remoto', 60,
+      'Vamos apresentar para um fundo em duas semanas e queremos revisar a narrativa do pitch e os números de tração.'),
+    mentoriaSimulada(-102, 'Saúde Já', 'Recife', 'PE', 'Precificação e modelo de receita', diaRelativo(5, 19), 'pendente', 'hibrido', 60,
+      'Estamos em dúvida entre assinatura mensal e cobrança por consulta. Gostaríamos da sua visão.'),
+    mentoriaSimulada(-103, 'EduTrilha', 'Caruaru', 'PE', 'Métricas de crescimento', diaRelativo(8, 18, 30), 'pendente', 'remoto', 30,
+      'Queremos definir as métricas certas para acompanhar retenção de alunos.'),
+    // aceitas (Próximas sessões da Agenda)
+    mentoriaSimulada(-104, 'LogiMove', 'Jaboatão', 'PE', 'Captação de investimento-anjo', diaRelativo(2, 18), 'aceita', 'remoto', 60),
+    mentoriaSimulada(-105, 'GreenBox', 'Olinda', 'PE', 'Estratégia de go-to-market', diaRelativo(6, 14), 'aceita', 'presencial', 90),
+    // realizadas (Histórico e Certificados)
+    mentoriaSimulada(-1, 'FinPop', 'Recife', 'PE', 'Valuation e rodada pré-seed', diaRelativo(-6, 18), 'realizada', 'remoto', 60),
+    mentoriaSimulada(-2, 'AgroSense', 'Petrolina', 'PE', 'Tese de investimento e métricas', diaRelativo(-13, 19), 'realizada', 'remoto', 60),
+    mentoriaSimulada(-3, 'Saúde Já', 'Recife', 'PE', 'Modelo de negócio B2B2C', diaRelativo(-20, 14), 'realizada', 'hibrido', 90),
+    mentoriaSimulada(-4, 'EduTrilha', 'Caruaru', 'PE', 'Pitch deck', diaRelativo(-27, 18), 'realizada', 'remoto', 60),
+    mentoriaSimulada(-5, 'LogiMove', 'Jaboatão', 'PE', 'Unit economics', diaRelativo(-34, 18, 30), 'realizada', 'remoto', 60),
+    mentoriaSimulada(-6, 'FinPop', 'Recife', 'PE', 'Preparação para due diligence', diaRelativo(-41, 15), 'realizada', 'presencial', 120),
+  ];
+}
+
+/** Status das mentorias simuladas que o mentor aceitou/recusou nesta demonstração. */
+const CHAVE_STATUS_SIMULADO = 'sm_mentorias_simuladas_status';
+
+function listaSimulada(): Mentoria[] {
+  const salvos = ler<Record<string, Mentoria['status']>>(CHAVE_STATUS_SIMULADO, {});
+  return mentoriasSimuladas().map((m) => (salvos[String(m.id)] ? { ...m, status: salvos[String(m.id)] } : m));
+}
+
+export function ehSimulada(id: string): boolean {
+  return Number(id) < 0;
+}
+
+function gravarStatusSimulado(id: string, status: Mentoria['status']): void {
+  const salvos = ler<Record<string, Mentoria['status']>>(CHAVE_STATUS_SIMULADO, {});
+  salvos[id] = status;
+  gravar(CHAVE_STATUS_SIMULADO, salvos);
+}
+
+/** true quando as listas atuais são as simuladas (demonstração). */
+export let USANDO_SIMULACAO = false;
+
 /** Busca as mentorias do mentor logado (GET /mentorias) e atualiza as listas. */
 export async function carregarMentoriasDoMentor(): Promise<void> {
-  const lista = await api.get<Mentoria[]>('/mentorias');
+  let lista = await api.get<Mentoria[]>('/mentorias').catch(() => [] as Mentoria[]);
+  USANDO_SIMULACAO = lista.length === 0;
+  if (USANDO_SIMULACAO) lista = listaSimulada();
   const recebidas = lista.filter(
     (m) => m.status === 'pendente' || m.status === 'aceita' || m.status === 'recusada',
   );
@@ -225,12 +328,22 @@ export function statusDe(id: string): StatusSolicitacao {
 
 /** Aceita ou recusa uma solicitação (PATCH /mentorias/:id/status) e recarrega. */
 export async function definirStatus(id: string, status: StatusSolicitacao): Promise<void> {
+  if (ehSimulada(id)) {
+    gravarStatusSimulado(id, status);
+    await carregarMentoriasDoMentor();
+    return;
+  }
   await api.patch(`/mentorias/${id}/status`, { status });
   await carregarMentoriasDoMentor();
 }
 
 /** Marca uma sessão aceita como realizada (gera o certificado) e recarrega. */
 export async function marcarRealizada(id: string): Promise<void> {
+  if (ehSimulada(id)) {
+    gravarStatusSimulado(id, 'realizada');
+    await carregarMentoriasDoMentor();
+    return;
+  }
   await api.patch(`/mentorias/${id}/status`, { status: 'realizada' });
   await carregarMentoriasDoMentor();
 }

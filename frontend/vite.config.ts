@@ -28,7 +28,9 @@ function stylesheetsAntesDosEstilosDaPagina(): Plugin {
         const links = html.match(/<link rel="stylesheet"[^>]*>/g);
         if (!links) return html;
         const semLinks = links.reduce((acc, link) => acc.replace(link, ''), html);
-        const posStyle = semLinks.indexOf('<style');
+        // ignora comentários HTML: um "<style" citado num comentário não conta
+        const semComentarios = semLinks.replace(/<!--[\s\S]*?-->/g, (m) => ' '.repeat(m.length));
+        const posStyle = semComentarios.indexOf('<style');
         if (posStyle === -1) return html;
         return `${semLinks.slice(0, posStyle)}${links.join('\n    ')}\n    ${semLinks.slice(posStyle)}`;
       },

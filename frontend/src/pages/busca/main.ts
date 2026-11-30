@@ -21,6 +21,7 @@ import { UFS } from '../../scripts/ufs';
 import { TIPO_INVESTIDOR_LABEL, escapeHtml } from '../../scripts/investidor';
 import { avatarImg } from '../../scripts/avatars';
 import { extraInvestidor, extraStartup } from '../../scripts/perfilExtra';
+import { ehDemo, investidoresDemo, startupsDemo, type FiltroDemo } from '../../scripts/demoCatalogo';
 import { seloVerificado } from '../../scripts/perfilUi';
 import type { Investidor, PaginatedResponse, Segmento, Startup } from '../../scripts/types';
 
@@ -60,7 +61,7 @@ function renderStartupCard(startup: Startup): string {
   return `
     <a
       class="card card-pessoa"
-      href="../perfil-startup/index.html?id=${startup.id}"
+      href="../perfil-startup/index.html?${ehDemo(startup) ? `demo=${startup.slug}` : `id=${startup.id}`}"
       style="text-decoration:none;color:inherit"
     >
       <div class="card-pessoa-topo">
@@ -78,7 +79,7 @@ function renderStartupCard(startup: Startup): string {
 function renderInvestorCard(investidor: Investidor): string {
   const extra = extraInvestidor(investidor);
   return `
-    <a class="card card-pessoa" href="../perfil-investidor/index.html?id=${investidor.id}" style="text-decoration:none;color:inherit">
+    <a class="card card-pessoa" href="../perfil-investidor/index.html?${ehDemo(investidor) ? `demo=${investidor.slug}` : `id=${investidor.id}`}" style="text-decoration:none;color:inherit">
       <div class="card-pessoa-topo">
         ${avatarImg(extra.nome, { genero: extra.genero, foto: extra.foto, tamanho: 52 })}
         <div>
@@ -93,7 +94,21 @@ function renderInvestorCard(investidor: Investidor): string {
   `;
 }
 
+// Filtros atuais da tela, no formato usado para filtrar os perfis de exemplo.
+function filtroAtual(): FiltroDemo {
+  return {
+    texto: textoEl.value || undefined,
+    segmentoId: segmentoEl.value ? Number(segmentoEl.value) : undefined,
+    uf: ufEl.value || undefined,
+    estagio: !buscandoInvestidores && estagioEl.value ? estagioEl.value : undefined,
+    investimentoMin: buscandoInvestidores && investimentoMinEl.value ? Number(investimentoMinEl.value) : undefined,
+    investimentoMax: buscandoInvestidores && investimentoMaxEl.value ? Number(investimentoMaxEl.value) : undefined,
+  };
+}
+
 // Monta a query string da URL a partir do estado atual dos filtros na tela.
+// Pede uma página grande à API: os perfis reais e os de exemplo são juntados
+// aqui e paginados no navegador (12 por página).
 function buildQuery(): string {
   const params = new URLSearchParams();
   if (textoEl.value) params.set('texto', textoEl.value);
@@ -108,22 +123,58 @@ function buildQuery(): string {
     if (investimentoMaxEl.value) params.set('investimentoMax', investimentoMaxEl.value);
   }
 
-  params.set('page', String(page));
-  params.set('limit', '12');
+  params.set('page', '1');
+  params.set('limit', '100');
   return params.toString();
+}
+
+const POR_PAGINA = 12;
+
+// Junta perfis reais (API) com os de exemplo, sem repetir nomes.
+function juntar<T extends { id: number }>(
+  reais: T[],
+  exemplos: T[],
+  nome: (item: T) => string,
+): T[] {
+  const nomes = new Set(reais.map((r) => nome(r).trim().toLowerCase()));
+  return [...reais, ...exemplos.filter((d) => !nomes.has(nome(d).trim().toLowerCase()))];
+}
+
+async function buscarReais<T>(rota: string): Promise<T[]> {
+  try {
+    const result = await api.get<PaginatedResponse<T>>(`${rota}?${buildQuery()}`);
+    return result.items;
+  } catch {
+    // sem API (ou fora do ar): ainda mostramos os perfis de exemplo
+    return [];
+  }
 }
 
 async function search(): Promise<void> {
   resultsEl.innerHTML = '<p class="text-muted">Buscando…</p>';
-  const query = buildQuery();
+  const filtro = filtroAtual();
 
   try {
+    let itens: (Investidor | Startup)[];
     if (buscandoInvestidores) {
-      const result = await api.get<PaginatedResponse<Investidor>>(`/investors?${query}`);
-      renderResults(result, renderInvestorCard);
+      const reais = await buscarReais<Investidor>('/investors');
+      itens = juntar<Investidor>(reais, investidoresDemo(filtro), (i) => i.nome ?? '');
     } else {
-      const result = await api.get<PaginatedResponse<Startup>>(`/startups?${query}`);
-      renderResults(result, renderStartupCard);
+      const reais = await buscarReais<Startup>('/startups');
+      itens = juntar<Startup>(reais, startupsDemo(filtro), (s) => s.nomeFantasia);
+    }
+
+    const inicio = (page - 1) * POR_PAGINA;
+    const result = {
+      items: itens.slice(inicio, inicio + POR_PAGINA),
+      total: itens.length,
+      page,
+      limit: POR_PAGINA,
+    };
+    if (buscandoInvestidores) {
+      renderResults(result as PaginatedResponse<Investidor>, renderInvestorCard);
+    } else {
+      renderResults(result as PaginatedResponse<Startup>, renderStartupCard);
     }
   } catch (error) {
     resultsEl.innerHTML = `<p class="form-error">${error instanceof ApiError ? error.message : 'Erro ao buscar.'}</p>`;

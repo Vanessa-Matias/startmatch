@@ -90,12 +90,23 @@ function cabecalho(nome: string, subtitulo: string, avatar: string, perfilHref?:
   chatCabecaEl.querySelector('[data-voltar]')?.addEventListener('click', () => mostrarChat(false));
 }
 
+const DUPLO_CHECK =
+  '<svg class="duplo-check" viewBox="0 0 18 12" width="16" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Entregue"><path d="M1 6.5l3.5 3.5L11 2.5"/><path d="M7 9.5l1 1L15 2.5"/></svg>';
+
+/** Hora de uma mensagem real (ISO da API) no formato 14:05. */
+function horaDe(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// Bolha no estilo WhatsApp: hora no canto e, nas minhas mensagens, o "visto" (dois checks).
 function linha(texto: string, minha: boolean, avatar: string, hora?: string): string {
   return `
     <div class="chat-linha ${minha ? 'minha' : ''}">
       ${avatar}
       <div class="mensagem ${minha ? 'minha' : ''}">
-        ${texto}${hora ? `<span class="hora-msg">${escapeHtml(hora)}</span>` : ''}
+        <span class="texto-msg">${texto}</span>
+        <span class="hora-msg">${hora ? escapeHtml(hora) : ''}${minha ? DUPLO_CHECK : ''}</span>
       </div>
     </div>
   `;
@@ -112,7 +123,7 @@ function renderSimuladas(exemplo: MatchExemplo, mensagens: MensagemSimulada[], d
       )
       .join('') +
     (digitando
-      ? `<div class="chat-linha">${avatarOutro}<div class="mensagem digitando">digitando…</div></div>`
+      ? `<div class="chat-linha">${avatarOutro}<div class="mensagem digitando"><span class="texto-msg">digitando…</span></div></div>`
       : '');
   chatBoxEl.scrollTop = chatBoxEl.scrollHeight;
 }
@@ -150,7 +161,7 @@ async function carregarMensagens(conversaId: number, nomeOutro: string): Promise
   chatBoxEl.innerHTML = mensagens
     .map((m) => {
       const minha = m.remetenteId === usuario.id;
-      return linha(escapeHtml(m.conteudo), minha, minha ? (minhaImg ? imgMini(minhaImg) : '') : avatarOutro);
+      return linha(escapeHtml(m.conteudo), minha, minha ? (minhaImg ? imgMini(minhaImg) : '') : avatarOutro, horaDe(m.enviadaEm));
     })
     .join('');
 

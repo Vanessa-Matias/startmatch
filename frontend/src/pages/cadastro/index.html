@@ -54,6 +54,23 @@
         font-size: 1.15rem;
         text-decoration: none;
       }
+      /* logo igual à da barra do site (imagem nítida, sem texto) */
+      .auth-brand .logo-link {
+        display: inline-block;
+        line-height: 0;
+      }
+      .auth-brand .logo-link img {
+        display: block;
+        width: 190px;
+        height: auto;
+      }
+      .auth-brand .brand-lead {
+        color: #e6ecf7;
+        font-size: 18px;
+        line-height: 1.6;
+        max-width: 440px;
+        margin: 0;
+      }
       #particle-bg {
         position: absolute;
         inset: 0;
@@ -125,16 +142,12 @@
   <body>
     <div class="auth-split">
       <div class="auth-brand">
-        <a href="../home/index.html">StartMatch</a>
+        <a class="logo-link" href="../home/index.html" aria-label="StartMatch - página inicial"><img src="/icons/logo-startmatch.png" alt="StartMatch" width="190" height="56" /></a>
 
         <div>
           <h2>Você está a um passo de entrar no ecossistema Porto Digital.</h2>
           <div class="spacer-md"></div>
-          <ul>
-            <li><span class="check" style="background: rgba(47,111,235,0.18)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7fb3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>Perfil completo por segmento e estágio</li>
-            <li><span class="check" style="background: rgba(34,197,94,0.18)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>Busca com filtros e sugestões de compatibilidade</li>
-            <li><span class="check" style="background: rgba(220,38,38,0.14)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg></span>Match e conversa direta pelo chat</li>
-          </ul>
+          <p class="brand-lead">Encontre quem faz o seu negócio crescer. Dê match com startups, investidores e mentores do Porto Digital — e comece a conversar hoje.</p>
         </div>
 
         <footer>StartMatch — ecossistema Porto Digital (Recife).</footer>
@@ -164,7 +177,7 @@
             </div>
             <div class="field checkbox-row">
               <input id="aceite-termos" name="aceiteTermos" type="checkbox" required />
-              <label for="aceite-termos">Li e aceito os termos de uso e a política de privacidade.</label>
+              <label for="aceite-termos">Li e aceito os <a href="../termos/index.html" target="_blank" rel="noopener">termos de uso e a política de privacidade</a>.</label>
             </div>
 
             <button class="btn btn-primary btn-block" type="submit">Criar conta</button>

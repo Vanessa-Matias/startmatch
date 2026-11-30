@@ -48,7 +48,38 @@ import {
 // Por padrão o site fala com a API REAL (só aceita e-mails cadastrados).
 // O modo demonstração (aceita qualquer e-mail/senha, dados de mentira) só liga
 // se existir VITE_MOCK_MODE=true no .env do frontend — use só para estilizar telas.
-export const MOCK_MODE = import.meta.env.VITE_MOCK_MODE === 'true';
+// Além do .env, o "acesso rápido" da tela de login pode ligar o modo demonstração
+// só neste navegador (quando a conta real não responde). Desliga ao sair da conta.
+const CHAVE_MODO_DEMO = 'sm_modo_demo';
+
+function modoDemoLigadoNoNavegador(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_MODO_DEMO) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export const MOCK_MODE = import.meta.env.VITE_MOCK_MODE === 'true' || modoDemoLigadoNoNavegador();
+
+export function ligarModoDemo(): void {
+  try {
+    localStorage.setItem(CHAVE_MODO_DEMO, '1');
+  } catch {
+    // sem armazenamento: o modo demonstração não consegue ficar ligado
+  }
+}
+
+export function desligarModoDemo(): void {
+  try {
+    localStorage.removeItem(CHAVE_MODO_DEMO);
+    // o plano Premium da demonstração não pode "vazar" para uma conta real
+    localStorage.removeItem('sm_demo_plano_startup');
+    localStorage.removeItem('sm_demo_plano_investidor');
+  } catch {
+    // ignora
+  }
+}
 
 // -----------------------------------------------------------------------------
 // PERFIS DO MODO DEMONSTRAÇÃO
@@ -321,6 +352,18 @@ export async function mockRequest<T>(
   // ---------- LGPD / avaliação beta ----------
   if (rota === '/lgpd/consent' && method === 'POST') {
     return { id: 1, tipoConsentimento: body?.tipoConsentimento, aceito: true, versaoDocumento: body?.versaoDocumento, criadoEm: new Date().toISOString() } as T;
+  }
+  if (rota === '/lgpd/consent' && method === 'GET') {
+    return [] as T;
+  }
+  if (rota === '/lgpd/solicitacoes' && method === 'POST') {
+    const exclusao = body?.tipo === 'exclusao';
+    return {
+      protocolo: 'LGPD-DEMO-0001',
+      mensagem: exclusao
+        ? 'Recebemos o seu pedido de exclusão (modo demonstração: nada foi apagado).'
+        : 'Recebemos o seu pedido de acesso (modo demonstração).',
+    } as T;
   }
   if (rota === '/beta-evaluation' && method === 'POST') {
     return undefined as T;

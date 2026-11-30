@@ -15,6 +15,7 @@
 //   - a regra de COMPATIBILIDADE startup × investidor (segmento, ticket, estágio e
 //     região). É uma regra fixa, rápida e explicável — não usa o serviço de IA.
 
+import { REDES_SIMULADAS } from './redesSociais';
 import { generoPorNome, hashTexto, type Genero } from './avatars';
 import { demoInvestidor, demoStartup } from './demoData';
 import type { EstagioStartup, Investidor, PlanoAssinatura, Startup } from './types';
@@ -72,10 +73,16 @@ export function dinheiroCurto(valor: number): string {
 
 type DonoPlano = 'startup' | 'investidor';
 
-/** Plano escolhido na tela de demonstração; null = usar o plano real da conta. */
-export function planoSimulado(dono: DonoPlano): PlanoAssinatura | null {
+/**
+ * Plano da demonstração. Por padrão, startup e investidor aparecem no PREMIUM
+ * (assim quem testa a análise com IA vê tudo liberado). Só muda se a pessoa
+ * escolher outro plano na tela de planos ou no perfil.
+ */
+export const PLANO_PADRAO_DEMO: PlanoAssinatura = 'premium';
+
+export function planoSimulado(dono: DonoPlano): PlanoAssinatura {
   const valor = ler<string | null>(`sm_demo_plano_${dono}`, null);
-  return valor === 'basico' || valor === 'plus' || valor === 'premium' ? valor : null;
+  return valor === 'basico' || valor === 'plus' || valor === 'premium' ? valor : PLANO_PADRAO_DEMO;
 }
 
 export function definirPlanoSimulado(dono: DonoPlano, plano: PlanoAssinatura | null): void {
@@ -87,8 +94,8 @@ export function definirPlanoSimulado(dono: DonoPlano, plano: PlanoAssinatura | n
   }
 }
 
-export function planoEfetivo(dono: DonoPlano, planoReal: PlanoAssinatura | undefined): PlanoAssinatura {
-  return planoSimulado(dono) ?? planoReal ?? 'basico';
+export function planoEfetivo(dono: DonoPlano, _planoReal?: PlanoAssinatura): PlanoAssinatura {
+  return planoSimulado(dono);
 }
 
 export function planoPago(plano: PlanoAssinatura): boolean {
@@ -104,6 +111,10 @@ export interface ExtraInvestidor {
   telefone: string;
   email: string;
   linkedin: string;
+  /** Redes sociais (cards em "Ver perfil"). */
+  youtube: string;
+  instagram: string;
+  site: string;
   bio: string;
   procura: string;
   genero: Genero;
@@ -147,9 +158,18 @@ const BIOS_INVESTIDOR = [
   'Executivo com mais de 15 anos de mercado. Apoia startups com mentoria, contatos comerciais e preparação para as próximas rodadas.',
 ];
 
+/** Foto fictícia da conta de teste do investidor (public/imagens/equipe). */
+export const FOTO_INVESTIDORA_TESTE = '/imagens/equipe/investidora.jpg';
+
+/** "Investidor", "Investidor Teste", "Investidor Teste 2", "Investidor Demo"... */
+function ehContaTesteInvestidor(nome: string): boolean {
+  return /^investidor(a)?(\s+(teste|demo)(\s+\d+)?)?$/i.test(nome.trim());
+}
+
 export function extraInvestidorPadrao(inv: Investidor): ExtraInvestidor {
   const demo = 'slug' in inv ? demoInvestidor((inv as { slug: string }).slug) : undefined;
   const nome = inv.nome ?? 'Investidor';
+  const contaTeste = !demo && ehContaTesteInvestidor(nome);
   const segs = (inv.segmentos ?? []).map((s) => s.nome);
   const estagios = demo?.estagios ?? ['mvp', 'operacao'];
   const semente = `${nome}|${inv.id}`;
@@ -158,12 +178,15 @@ export function extraInvestidorPadrao(inv: Investidor): ExtraInvestidor {
     telefone: demo?.telefone ?? telefoneFicticio(semente),
     email: demo?.email ?? `${slug(nome) || 'investidor'}@exemplo.com.br`,
     linkedin: LINKEDIN_PADRAO,
+    youtube: REDES_SIMULADAS.youtube,
+    instagram: REDES_SIMULADAS.instagram,
+    site: REDES_SIMULADAS.site,
     bio: demo?.bio ?? BIOS_INVESTIDOR[hashTexto(semente) % BIOS_INVESTIDOR.length],
     procura:
       demo?.procura ??
       `Startups em ${estagios.map((e) => ESTAGIO_LABEL[e]).join(' ou ')}${segs.length ? ` nos segmentos ${segs.join(', ')}` : ''}, com pedido entre ${dinheiroCurto(Number(inv.investimentoMin))} e ${dinheiroCurto(Number(inv.investimentoMax))}.`,
-    genero: demo?.genero ?? generoPorNome(nome),
-    foto: '',
+    genero: contaTeste ? 'f' : demo?.genero ?? generoPorNome(nome),
+    foto: contaTeste ? FOTO_INVESTIDORA_TESTE : '',
     verificado: true,
     mostrarContatos: true,
     estagios,
@@ -178,10 +201,10 @@ export function extraInvestidorPadrao(inv: Investidor): ExtraInvestidor {
 }
 
 export function extraInvestidor(inv: Investidor): ExtraInvestidor {
-  return {
-    ...extraInvestidorPadrao(inv),
-    ...ler<Partial<ExtraInvestidor>>(`sm_investidor_perfil_${inv.id}`, {}),
-  };
+  const padrao = extraInvestidorPadrao(inv);
+  const salvo = ler<Partial<ExtraInvestidor>>(`sm_investidor_perfil_${inv.id}`, {});
+  // perfil salvo sem foto continua com a foto fictícia da conta de teste
+  return { ...padrao, ...salvo, foto: salvo.foto || padrao.foto };
 }
 
 export function salvarExtraInvestidor(id: number, extra: ExtraInvestidor): boolean {
@@ -199,6 +222,10 @@ export interface ExtraStartup {
   email: string;
   telefone: string;
   linkedin: string;
+  /** Redes sociais (cards em "Ver perfil"). */
+  youtube: string;
+  instagram: string;
+  site: string;
   bio: string;
   /** Cor do logo gerado (0..5). null = automática. */
   logoCor: number | null;
@@ -234,6 +261,9 @@ export function extraStartupPadrao(st: Startup): ExtraStartup {
     email: demo?.email ?? `contato@${slug(st.nomeFantasia).replace(/\./g, '') || 'startup'}.exemplo.com.br`,
     telefone: demo?.telefone ?? telefoneFicticio(semente),
     linkedin: LINKEDIN_PADRAO,
+    youtube: REDES_SIMULADAS.youtube,
+    instagram: REDES_SIMULADAS.instagram,
+    site: REDES_SIMULADAS.site,
     bio: demo?.bio ?? BIOS_STARTUP[hashTexto(semente) % BIOS_STARTUP.length],
     logoCor: null,
     fotoFundador: '',

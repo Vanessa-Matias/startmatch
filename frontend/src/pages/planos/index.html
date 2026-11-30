@@ -31,12 +31,11 @@
         --group-rgb: 47, 111, 235;
       }
       .plan-group--mentores {
-        --group-rgb: 47, 111, 235;
+        --group-rgb: 22, 163, 74;
       }
 
       /* Seções Startups, Investidores e Mentores (celular e computador):
-         cada público num painel branco, nome centralizado com ícone e
-         Mentores em texto corrido, sem card. */
+         cada público num painel branco, nome centralizado com ícone. */
       .plan-group {
         margin-top: 24px;
         padding: 28px 28px 26px;
@@ -74,41 +73,6 @@
         gap: 14px;
       }
 
-      /* Mentores: sem card, só o texto */
-      .plan-group .plan-card--mentor {
-        background: none;
-        border: 0;
-        box-shadow: none;
-        padding: 0;
-        max-width: 760px;
-      }
-      .plan-group .plan-card--mentor .plan-head {
-        justify-content: flex-start;
-        gap: 12px;
-      }
-      /* "Grátis" num selo branco com brilho azul, igual ao do Básico */
-      .plan-group .plan-card--mentor .badge-plan {
-        --plan-rgb: 59, 130, 246;
-        color: #1d4ed8;
-        background: #ffffff;
-        border-color: rgba(59, 130, 246, 0.9);
-        text-shadow: none;
-        box-shadow:
-          0 0 0 1px rgba(59, 130, 246, 0.15),
-          0 0 12px rgba(59, 130, 246, 0.55);
-      }
-      .plan-group .plan-card--mentor .badge-plan::before {
-        box-shadow: 0 0 6px rgb(59, 130, 246);
-      }
-      .plan-group .plan-card--mentor .plan-price,
-      .plan-group .plan-card--mentor strong {
-        color: var(--color-text);
-      }
-      .plan-group .plan-card--mentor .text-muted {
-        color: var(--color-text);
-        text-align: left;
-        line-height: 1.6;
-      }
       /* Mentores ocupa a largura toda do painel no computador */
       .plan-group--mentores .grid {
         grid-template-columns: 1fr;
@@ -137,124 +101,8 @@
         .plan-group .card {
           padding: 16px 18px;
         }
-        .plan-group .plan-card--mentor {
-          padding: 0;
-        }
       }
 
-      /* =====================================================
-         Cards de plano em degradê de níveis (computador e celular):
-         Básico   → branco puxando para cinza claro (texto escuro)
-         Plus     → azul médio, mais claro
-         Premium  → azul-marinho escuro com brilho neon
-         Mentor   → lilás/roxo, em destaque próprio
-         ===================================================== */
-
-      /* Básico: branco acinzentado, textos em preto e selo neon azul */
-      .plan-card--basic {
-        background: linear-gradient(160deg, #ffffff 0%, #eef1f6 100%);
-        border: 1px solid #dde3ec;
-        box-shadow: 0 8px 22px -14px rgba(15, 33, 72, 0.35);
-      }
-      .plan-card--basic .text-muted,
-      .plan-card--basic strong,
-      .plan-card--basic .plan-price {
-        color: var(--color-text);
-      }
-      .plan-card--basic .badge-plan {
-        --plan-rgb: 59, 130, 246;
-        color: #1d4ed8;
-        background: rgba(59, 130, 246, 0.1);
-        border-color: rgba(59, 130, 246, 0.9);
-        box-shadow:
-          0 0 0 1px rgba(59, 130, 246, 0.15),
-          0 0 12px rgba(59, 130, 246, 0.55);
-      }
-      .plan-card--basic .badge-plan::before {
-        box-shadow: 0 0 6px rgb(59, 130, 246);
-      }
-
-      /* Plus, Premium e Mentor: cards coloridos com texto claro */
-      .plan-card--plus,
-      .plan-card--premium,
-      .plan-card--mentor {
-        --neon-rgb: 96, 165, 250;
-        --neon-light: #dbeafe;
-        border: 1px solid rgba(var(--neon-rgb), 0.55);
-        box-shadow:
-          0 0 0 1px rgba(var(--neon-rgb), 0.1),
-          0 12px 28px -12px rgba(var(--neon-rgb), 0.55);
-      }
-
-      /* Plus: azul médio, um nível mais claro que o Premium */
-      .plan-card--plus {
-        --neon-rgb: 147, 197, 253;
-        --neon-light: #ffffff;
-        background: linear-gradient(160deg, #1d4ed8 0%, #3b82f6 100%);
-      }
-
-      /* Premium: azul-marinho escuro, com brilho neon */
-      .plan-card--premium {
-        --neon-rgb: 56, 189, 248;
-        --neon-light: #bae6fd;
-        background: linear-gradient(160deg, #0a1430 0%, #0f2148 100%);
-        box-shadow:
-          0 0 0 1px rgba(var(--neon-rgb), 0.12),
-          0 0 22px -4px rgba(var(--neon-rgb), 0.5);
-      }
-
-      /* Mentor: lilás/roxo, todo o card em destaque */
-      .plan-card--mentor {
-        --neon-rgb: 196, 181, 253;
-        --neon-light: #ffffff;
-        background: linear-gradient(160deg, #6d28d9 0%, #8b5cf6 100%);
-      }
-
-      .plan-card--plus .plan-price,
-      .plan-card--premium .plan-price,
-      .plan-card--mentor .plan-price,
-      .plan-card--plus strong,
-      .plan-card--premium strong,
-      .plan-card--mentor strong {
-        color: #ffffff;
-      }
-      .plan-card--plus .text-muted,
-      .plan-card--mentor .text-muted {
-        color: rgba(255, 255, 255, 0.88);
-      }
-      .plan-card--premium .text-muted {
-        color: #c7d4ee;
-      }
-
-      /* selos dos cards coloridos: vidro claro com borda acesa */
-      .plan-card--plus .badge-plan,
-      .plan-card--premium .badge-plan {
-        --plan-rgb: var(--neon-rgb);
-        color: var(--neon-light);
-        background: rgba(255, 255, 255, 0.12);
-        border-color: rgba(var(--neon-rgb), 0.9);
-        text-shadow: 0 0 8px rgba(var(--neon-rgb), 0.7);
-        box-shadow: 0 0 12px rgba(var(--neon-rgb), 0.4);
-      }
-      .plan-card--plus .badge-plan::before,
-      .plan-card--premium .badge-plan::before {
-        box-shadow: 0 0 6px rgb(var(--neon-rgb));
-      }
-      /* selo do Plus mais escuro, para destacar sobre o azul */
-      .plan-card--plus .badge-plan {
-        color: #ffffff;
-        background: rgba(10, 20, 48, 0.55);
-        border-color: rgba(191, 219, 254, 0.85);
-        box-shadow: 0 0 12px rgba(10, 20, 48, 0.45);
-      }
-      .plan-card--mentor .badge-neon {
-        --neon-rgb: 237, 233, 254;
-        --neon-text: #ffffff;
-        background: rgba(255, 255, 255, 0.14);
-        border-color: rgba(255, 255, 255, 0.75);
-        text-shadow: none;
-        box-shadow: 0 0 12px rgba(237, 233, 254, 0.35);
-      }
     </style>
   </head>
 
@@ -328,35 +176,7 @@
 
         <div class="spacer-sm"></div>
 
-        <div class="grid">
-          <div class="card plan-card--basic sm-reveal">
-            <div class="card-title plan-head"><span class="badge-plan badge-plan--gray">Básico</span><span class="plan-price">Grátis</span></div>
-
-            <p class="text-muted">
-              Perfil da startup, <strong>até 3 interesses por mês</strong> e
-              conversa com o investidor depois do match.
-            </p>
-          </div>
-
-          <div class="card plan-card--plus sm-reveal" style="animation-delay: 0.05s">
-            <div class="card-title plan-head"><span class="badge-plan badge-plan--blue">Plus</span><span class="plan-price">R$ 550/mês</span></div>
-
-            <p class="text-muted">
-              <strong>Interesses ilimitados</strong> e
-              <strong>1 mentoria por mês</strong> com mentores da rede.
-            </p>
-          </div>
-
-          <div class="card plan-card--premium sm-reveal" style="animation-delay: 0.1s">
-            <div class="card-title plan-head"><span class="badge-plan badge-plan--green">Premium</span><span class="plan-price">R$ 800/mês</span></div>
-
-            <p class="text-muted">
-              Tudo do Plus + <strong>prioridade no match</strong>, destaque na
-              seção Premium dos investidores, relatório de compatibilidade, selo
-              "verificado" e <strong>2 mentorias por mês</strong>.
-            </p>
-          </div>
-        </div>
+        <div class="grid" id="planos-startup"></div>
       </section>
 
       <div class="spacer-lg"></div>
@@ -366,34 +186,7 @@
 
         <div class="spacer-sm"></div>
 
-        <div class="grid">
-          <div class="card plan-card--basic sm-reveal">
-            <div class="card-title plan-head"><span class="badge-plan badge-plan--gray">Básico</span><span class="plan-price">Grátis</span></div>
-
-            <p class="text-muted">
-              Dashboard simples, <strong>até 3 interesses por mês</strong> e
-              filtros básicos de busca.
-            </p>
-          </div>
-
-          <div class="card plan-card--plus sm-reveal" style="animation-delay: 0.05s">
-            <div class="card-title plan-head"><span class="badge-plan badge-plan--blue">Plus</span><span class="plan-price">R$ 700/mês</span></div>
-
-            <p class="text-muted">
-              <strong>Dashboard completo</strong>, filtros avançados e
-              interesses ilimitados.
-            </p>
-          </div>
-
-          <div class="card plan-card--premium sm-reveal" style="animation-delay: 0.1s">
-            <div class="card-title plan-head"><span class="badge-plan badge-plan--green">Premium</span><span class="plan-price">R$ 1.200/mês</span></div>
-
-            <p class="text-muted">
-              Tudo do Plus + <strong>seção Premium</strong> com aviso de novas
-              startups compatíveis, relatórios e exportação de listas.
-            </p>
-          </div>
-        </div>
+        <div class="grid" id="planos-investidor"></div>
       </section>
 
       <div class="spacer-lg"></div>
@@ -403,19 +196,7 @@
 
         <div class="spacer-sm"></div>
 
-        <div class="grid">
-          <div class="card plan-card--mentor sm-reveal">
-            <div class="card-title plan-head"><span class="badge-plan badge-plan--gray">Grátis</span></div>
-
-            <p class="text-muted">
-              Mentores <strong>não pagam assinatura</strong>. Ao se cadastrar,
-              você define duração, quantas mentorias faz por mês, dias, horários e
-              modalidade. Ganha selo de verificado, badge de Parceiro Porto
-              Digital, <strong>certificado</strong> a cada mentoria realizada e
-              pode mandar mensagem direta para startups e investidores.
-            </p>
-          </div>
-        </div>
+        <div class="grid" id="planos-mentor"></div>
       </section>
 
       <div class="spacer-lg"></div>
@@ -431,6 +212,7 @@
       <div class="container">
         <p class="copy copy-rights">
           © 2026 StartMatch. Todos os direitos reservados.
+          · <a href="../termos/index.html">Termos e Privacidade</a>
         </p>
       </div>
     </footer>

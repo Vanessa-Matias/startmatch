@@ -123,7 +123,7 @@
       }
 
       .segmento-chip:hover {
-        border-color: #0f766e;
+        border-color: var(--color-accent);
         background: #f0fdf4;
       }
 
@@ -131,18 +131,18 @@
         cursor: pointer;
         width: 16px;
         height: 16px;
-        accent-color: #0f766e;
+        accent-color: var(--color-accent);
       }
 
       .segmento-chip.selected {
         background: #e6fffa;
-        border-color: #0f766e;
+        border-color: var(--color-accent);
         font-weight: 600;
       }
 
       .priority-badge {
         display: none;
-        background: #0f766e;
+        background: var(--color-accent);
         color: #ffffff;
         font-size: 0.75rem;
         font-weight: 700;
@@ -162,7 +162,7 @@
       }
 
       .btn-primary {
-        background: #0f766e;
+        background: var(--color-accent);
         color: white;
         border: none;
         padding: 8px 16px;
@@ -172,7 +172,7 @@
       }
 
       .btn-primary:hover {
-        background: #0d655e;
+        background: var(--color-accent-hover);
       }
 
       /* Grid de Startups Compatíveis */
@@ -247,12 +247,12 @@
       }
 
       .btn-aceitar {
-        background: #0f766e;
+        background: var(--color-accent);
         color: white;
       }
 
       .btn-aceitar:hover {
-        background: #0d655e;
+        background: var(--color-accent-hover);
       }
 
       .btn-recusar {
@@ -324,6 +324,79 @@
         cursor: pointer;
         color: #64748b;
       }
+
+      /* ---------- Visual do aplicativo (StartMatch) ---------- */
+      .interesses-header { margin: 28px 0 20px; }
+      .busca-card,
+      .preferencias-card {
+        border-radius: 16px;
+        border-color: #dbe6f7;
+        box-shadow: 0 10px 26px -20px rgba(15, 33, 72, 0.45);
+      }
+      .segmento-chip { border-radius: 999px; background: #ffffff; border-color: #dbe6f7; }
+      .segmento-chip:hover { background: #f4f8ff; border-color: var(--color-accent); }
+      .segmento-chip.selected {
+        background: linear-gradient(135deg, #e8f0ff, #e3f7ea);
+        border-color: var(--color-accent);
+        color: #153c96;
+      }
+      .total-badge { background: linear-gradient(135deg, #e8f0ff, #e3f7ea); color: #2f6feb; }
+      .preferencias-actions .btn-primary {
+        background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
+        border-radius: 999px;
+        padding: 9px 20px;
+        font-weight: 600;
+      }
+      .investor-card {
+        position: relative;
+        border-radius: 16px;
+        border: 1px solid #dbe6f7;
+        border-top: 3px solid var(--color-accent);
+        padding: 18px;
+        background: linear-gradient(160deg, #ffffff 60%, rgba(47, 111, 235, 0.05) 100%);
+        box-shadow: 0 12px 28px -22px rgba(15, 33, 72, 0.5);
+      }
+      .investor-card:hover { transform: translateY(-2px); }
+      .investor-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .investor-info h3 { font-size: 1rem; }
+      .investor-card-body { color: #334155; }
+      .investor-card-actions { flex-wrap: wrap; }
+      .investor-card-actions button,
+      .investor-card-actions a {
+        flex: 1 1 0;
+        padding: 8px 10px;
+        border-radius: 999px;
+        font-weight: 600;
+        text-align: center;
+      }
+      .btn-ver { background: linear-gradient(135deg, #e8f0ff, #e3f7ea); color: #2f6feb; }
+      .btn-ver:hover { background: linear-gradient(135deg, #dbe7ff, #d3f2de); }
+      .btn-aceitar { background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover)); }
+      .btn-recusar { background: #ffffff; color: #b91c1c; border: 1px solid #fecaca !important; }
+      .btn-recusar:hover { background: #fef2f2; }
+      .empty-state { border-radius: 16px; border-color: #dbe6f7; }
+      .modal-content { border-radius: 16px; border-top: 4px solid var(--color-accent); }
+
+      /* um card não ocupa a linha inteira; botões do tamanho do texto */
+      .cards-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      }
+      .investor-card-actions {
+        align-items: center;
+        gap: 8px;
+      }
+      .investor-card-actions .match-aceito {
+        flex: 1 1 auto;
+        color: #15803d;
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+      .investor-card-actions a.btn-ver {
+        flex: 0 0 auto;
+        padding: 6px 16px;
+        font-size: 0.82rem;
+        text-decoration: none;
+      }
     </style>
   </head>
 
@@ -336,8 +409,10 @@
     </header>
 
     <main class="container interesses-page">
-      <div class="interesses-header">
+      <div class="interesses-header page-head">
+        <span class="badge-eyebrow">Interesses</span>
         <h1>Interesses</h1>
+        <p class="text-muted">Investidores que demonstraram interesse na sua startup. Aceite para virar match e abrir a conversa.</p>
       </div>
       <!-- BUSCA POR TEXTO -->
       <section class="busca-card">

@@ -1,7 +1,7 @@
 // mentorias.service.ts
 // =======================
 // Regras do agendamento de mentorias:
-//   - só STARTUP agenda, e só nos planos Plus (1 por mês) e Premium (2 por mês);
+//   - só STARTUP agenda, e só nos planos Plus (2 por mês) e Premium (3 por mês);
 //   - o mentor tem um limite de mentorias por mês (campo do perfil dele) e não
 //     pode ter dois horários iguais;
 //   - o mentor aceita, recusa e marca como realizada (gera o certificado);
@@ -175,7 +175,7 @@ export class MentoriasService {
     const limite = LIMITE_MENTORIAS_POR_MES[startup.planoAssinatura];
     if (limite === 0) {
       throw new ForbiddenException(
-        'Agendar mentorias é um recurso dos planos Plus (1 por mês) e Premium (2 por mês).',
+        'Agendar mentorias é um recurso dos planos Plus (2 por mês) e Premium (3 por mês).',
       );
     }
 

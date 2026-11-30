@@ -35,78 +35,20 @@
     <link rel="stylesheet" href="../../styles/perfil.css" />
 
     <style>
-      /* =========================
-         CARDS DOS RELATÓRIOS
-         ========================= */
-
-      .relatorios-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--spacing-md);
-        margin-top: var(--spacing-lg);
-        margin-bottom: var(--spacing-xl);
+      .relatorios-page {
+        padding-bottom: 48px;
       }
-
-      .relatorios-card {
-        min-height: 150px;
-        box-sizing: border-box;
-
-        text-align: center;
-
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+      .funil-card {
+        padding: 22px;
       }
-
-      .relatorios-card-number {
-        min-height: 58px;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        font-size: 1.8rem;
-        font-weight: 700;
-
-        margin-bottom: var(--spacing-xs);
-
-        text-align: center;
+      .funil li {
+        grid-template-columns: 110px 1fr 40px;
+        row-gap: 2px;
       }
-
-      .relatorios-card-title {
-        font-size: 0.95rem;
-        font-weight: 500;
-
-        margin-bottom: var(--spacing-sm);
-
-        text-align: center;
-      }
-
-      .relatorios-card-description {
+      .funil-detalhe {
+        grid-column: 2 / -1;
         color: var(--color-text-muted);
-        font-size: 0.9rem;
-        line-height: 1.5;
-
-        max-width: 260px;
-
-        text-align: center;
-      }
-
-      /* =========================
-         RESPONSIVIDADE
-         ========================= */
-
-      @media (max-width: 900px) {
-        .relatorios-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
-      @media (max-width: 480px) {
-        .relatorios-grid {
-          grid-template-columns: 1fr;
-        }
+        font-size: 0.78rem;
       }
     </style>
   </head>
@@ -114,23 +56,24 @@
   <body>
     <header class="navbar">
       <div class="container">
-        <a href="../home/index.html"> StartMatch </a>
-
+        <a href="../home/index.html">StartMatch</a>
         <nav id="nav-links"></nav>
       </div>
     </header>
 
-    <div class="container">
-      <h1>Relatórios</h1>
-
-      <p class="text-muted">
-        Visão geral do seu desempenho e conexões na plataforma.
-      </p>
-
-      <div id="metricas" class="relatorios-grid">
-        <p class="text-muted">Calculando…</p>
+    <main class="container relatorios-page">
+      <div class="page-head">
+        <span class="badge-eyebrow">Relatórios</span>
+        <h1>Seus relatórios</h1>
+        <p class="text-muted" id="relatorios-frase">Visão geral do seu desempenho e conexões na plataforma.</p>
       </div>
-    </div>
+
+      <section class="kpi-grid" id="metricas" aria-label="Indicadores">
+        <p class="text-muted">Calculando…</p>
+      </section>
+
+      <section id="funil" aria-label="Funil de conexões"></section>
+    </main>
 
     <script type="module" src="./main.ts"></script>
   </body>

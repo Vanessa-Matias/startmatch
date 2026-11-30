@@ -9,6 +9,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConsentimentoLgpd } from './entities/consentimento-lgpd.entity';
 import { CreateConsentDto } from './dto/create-consent.dto';
+import {
+  CreateSolicitacaoDto,
+  SolicitacaoResponseDto,
+  TipoSolicitacaoLgpd,
+} from './dto/create-solicitacao.dto';
 import { AuditService } from '../audit/audit.service';
 import { TipoEventoAuditoria, ResultadoAuditoria } from '../../common/enums';
 
@@ -68,5 +73,35 @@ export class LgpdService {
 
   async countTotal(): Promise<number> {
     return this.consentimentoRepository.count({ where: { aceito: true } });
+  }
+
+  // Direitos do titular (art. 18): a pessoa pede acesso aos dados ou a exclusão da
+  // conta. O pedido fica registrado na auditoria (visível ao administrador) e recebe
+  // um protocolo; a equipe atende o pedido manualmente nesta versão.
+  async registrarSolicitacao(
+    usuarioId: number,
+    dto: CreateSolicitacaoDto,
+    agora: Date = new Date(),
+  ): Promise<SolicitacaoResponseDto> {
+    const exclusao = dto.tipo === TipoSolicitacaoLgpd.EXCLUSAO;
+    const data = agora.toISOString().slice(0, 10).replace(/-/g, '');
+    const protocolo = `LGPD-${data}-${usuarioId}`;
+
+    await this.auditService.registrar({
+      usuarioId,
+      tipoEvento: TipoEventoAuditoria.LGPD,
+      evento: exclusao
+        ? 'Solicitação de exclusão de dados'
+        : 'Solicitação de acesso aos dados',
+      acao: `Pedido do titular registrado (protocolo ${protocolo})`,
+      resultado: ResultadoAuditoria.PENDENTE,
+    });
+
+    return {
+      protocolo,
+      mensagem: exclusao
+        ? 'Pedido de exclusão registrado. A equipe do StartMatch vai analisar e responder.'
+        : 'Pedido de acesso registrado. Você também pode baixar seus dados agora em Configurações.',
+    };
   }
 }

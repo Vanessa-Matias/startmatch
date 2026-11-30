@@ -12,6 +12,7 @@
 import { api, ApiError } from '../../scripts/api';
 import { requireAuth } from '../../scripts/auth';
 import { renderNav } from '../../scripts/nav';
+import { redesSociaisHtml } from '../../scripts/redesSociais';
 import { abrirModalMatch, iniciais } from '../../scripts/matchModal';
 import { TIPO_INVESTIDOR_LABEL, escapeHtml } from '../../scripts/investidor';
 import { avatarImg, avatarSrc } from '../../scripts/avatars';
@@ -23,7 +24,7 @@ import {
   extraInvestidor,
   planoPago,
 } from '../../scripts/perfilExtra';
-import { blocoContatos, rosetaVerificada, seloDemo, seloLinkedin, seloPlano, seloVerificado } from '../../scripts/perfilUi';
+import { blocoContatos, rosetaVerificada, seloDemo, seloPlano, seloVerificado } from '../../scripts/perfilUi';
 import type { Investidor, Match, PlanoAssinatura } from '../../scripts/types';
 
 const usuario = requireAuth(['startup', 'investidor']);
@@ -68,7 +69,6 @@ function renderInvestidor(investidor: Investidor, planoDoVisitante: PlanoAssinat
         <p class="sub">${TIPO_INVESTIDOR_LABEL[investidor.tipo]} · ${escapeHtml(investidor.cidade)}/${escapeHtml(investidor.uf)}</p>
         <div class="selos">
           ${extra.verificado ? seloVerificado() : ''}
-          ${seloLinkedin(extra.linkedin)}
           ${seloPlano(extra.plano)}
           ${ehDemo ? seloDemo() : ''}
         </div>
@@ -115,6 +115,11 @@ function renderInvestidor(investidor: Investidor, planoDoVisitante: PlanoAssinat
             hrefPlanos: '../plano/index.html',
           })}
         </section>
+
+        ${(() => {
+          const redes = redesSociaisHtml(extra, '');
+          return redes ? `<section class="perfil-bloco"><h2>Redes sociais</h2>${redes}</section>` : '';
+        })()}
 
         <section class="perfil-bloco" id="acoes-slot"></section>
       </aside>

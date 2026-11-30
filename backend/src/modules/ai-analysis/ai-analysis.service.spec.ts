@@ -156,3 +156,57 @@ describe('AiAnalysisService', () => {
     expect(r.destaques[0].regras.some((x) => x.codigo === 'R6' && x.resultado === 'conflito')).toBe(true);
   });
 });
+
+describe('AiAnalysisService.recomendarInvestidores (visão da startup)', () => {
+  const startup = {
+    id: 1,
+    nome: 'Pulso Cultural',
+    cidade: 'Recife',
+    uf: 'PE',
+    segmentos: ['Economia criativa'],
+    estagio: 'mvp',
+    valorPretendido: 120000,
+    cnpj: '11.111.111/0001-11',
+    situacaoCnpj: 'ativa',
+  };
+  const investidor = (id: number, segmentos: string[], estagios: string[]) => ({
+    id,
+    nome: `Investidor ${id}`,
+    segmentos,
+    estagiosAceitos: estagios,
+    faixaMin: 100000,
+    faixaMax: 200000,
+    uf: 'PE',
+    exigeCnpjAtivo: false,
+  });
+
+  it('separa compatíveis e incompatíveis pelas regras, sem chave de IA', async () => {
+    const s = new AiAnalysisService(config({}));
+    const r = await s.recomendarInvestidores(1, {
+      startup,
+      investidores: [
+        investidor(1, ['Economia criativa'], ['mvp']),
+        investidor(2, ['Saúde'], ['mvp']),
+        investidor(3, ['Economia criativa'], ['scale_up']),
+      ],
+    } as never);
+    expect(r.analisadas).toBe(3);
+    expect(r.resumo.sugerir_conversa).toBe(1);
+    expect(r.resumo.nao_recomendar).toBe(2);
+    expect(r.destaques[0].investidorId).toBe(1);
+  });
+
+  it('filtro "mostrar" devolve só os não recomendados', async () => {
+    const s = new AiAnalysisService(config({}));
+    const r = await s.recomendarInvestidores(1, {
+      startup,
+      mostrar: 'nao_recomendar',
+      investidores: [
+        investidor(1, ['Economia criativa'], ['mvp']),
+        investidor(2, ['Saúde'], ['mvp']),
+      ],
+    } as never);
+    expect(r.destaques.map((d) => d.investidorId)).toEqual([2]);
+    expect(r.destaques[0].decisao).toBe('nao_recomendar');
+  });
+});

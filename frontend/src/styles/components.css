@@ -2563,6 +2563,12 @@ label {
   }
 }
 
+/* ---- Avatar da conta logada (scripts/nav.ts) ---- */
+.navbar nav.nav--hamburger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 /* Badge pequeno no formato dos selos de seção ("Como funciona"):
    pílula com ponto, fundo tingido e brilho suave. */
 .badge-eyebrow {
@@ -3272,4 +3278,49 @@ label {
 
 .creator-modal-linkedin {
   justify-content: center;
+}
+
+/* =========================================================
+   ÍCONES — UMA COR SÓ NO SITE INTEIRO (computador e celular)
+   Mesmo padrão dos ícones da página Recursos: quadradinho com
+   degradê azul→verde bem claro e o traço em azul (#2f6feb).
+   Fica no fim e com !important para valer por cima dos estilos
+   próprios de cada tela (verde, roxo, âmbar, vermelho...).
+   ========================================================= */
+.icon-circle,
+.kpi-icon,
+.kpi-icon--green,
+.kpi-icon--sky,
+.kpi-icon--violet,
+.kpi-icon--amber,
+.vitrine-ico,
+.vitrine-ico--mentor,
+.step-icon,
+.match-card-icon,
+.plan-group-icon,
+.ia-rec-ico,
+.ia-hero-ico,
+.acesso-icone,
+.acesso-icone--startup,
+.acesso-icone--investidor,
+.acesso-icone--mentor {
+  background: linear-gradient(135deg, #e8f0ff, #e3f7ea) !important;
+  color: #2f6feb !important;
+  box-shadow: none !important;
+}
+.icon-circle svg,
+.plan-group-icon svg,
+.match-card-icon svg {
+  stroke: #2f6feb;
+}
+
+/* Menu hambúrguer: com muitas opções, o painel rola por dentro em vez de
+   passar da altura da tela (no celular "Plano", "Configurações" e "Sair"
+   ficavam fora de alcance). */
+.nav-menu {
+  max-height: calc(100vh - 96px);
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }

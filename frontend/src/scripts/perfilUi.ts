@@ -5,6 +5,7 @@
 
 import { escapeHtml } from './investidor';
 import { PLANO_LABEL } from './perfilExtra';
+import { PLANOS_INVESTIDOR, PLANOS_STARTUP, type PlanoDef } from './planos';
 import type { PlanoAssinatura } from './types';
 
 const ICONE_CHECK =
@@ -157,29 +158,15 @@ interface InfoPlano {
   itens: string[];
 }
 
-export const PLANOS_STARTUP_INFO: InfoPlano[] = [
-  { plano: 'basico', preco: 'Grátis', itens: ['Perfil da startup', 'Até 3 interesses por mês'] },
-  {
-    plano: 'plus',
-    preco: 'R$ 550/mês',
-    itens: ['Interesses ilimitados', 'Vídeo de pitch de 5 minutos', 'Contatos dos investidores', '1 mentoria por mês'],
-  },
-  {
-    plano: 'premium',
-    preco: 'R$ 800/mês',
-    itens: ['Tudo do Plus', 'Investidores compatíveis (IA)', 'Selo de startup verificada', '2 mentorias por mês'],
-  },
-];
+/** Resumo do plano para o formulário de perfil: os 4 primeiros itens do checklist. */
+function resumirPlano(p: PlanoDef): InfoPlano {
+  const novos = p.plano === 'basico' ? p.recursos.slice(0, 3) : [p.herda.replace(/:$/, '').replace(', e mais', ''), ...p.recursos.slice(0, 3)];
+  return { plano: p.plano, preco: p.preco, itens: novos };
+}
 
-export const PLANOS_INVESTIDOR_INFO: InfoPlano[] = [
-  { plano: 'basico', preco: 'Grátis', itens: ['Dashboard simples', 'Até 3 interesses por mês'] },
-  { plano: 'plus', preco: 'R$ 700/mês', itens: ['Dashboard completo', 'Filtros avançados', 'Interesses ilimitados'] },
-  {
-    plano: 'premium',
-    preco: 'R$ 1.200/mês',
-    itens: ['Tudo do Plus', 'Aviso de novas startups compatíveis', 'Relatórios e exportação de listas'],
-  },
-];
+export const PLANOS_STARTUP_INFO: InfoPlano[] = PLANOS_STARTUP.map(resumirPlano);
+
+export const PLANOS_INVESTIDOR_INFO: InfoPlano[] = PLANOS_INVESTIDOR.map(resumirPlano);
 
 export function planosOpcoesHtml(nomeCampo: string, atual: PlanoAssinatura, planos: InfoPlano[]): string {
   return `<div class="plano-opcoes" role="radiogroup" aria-label="Plano">${planos

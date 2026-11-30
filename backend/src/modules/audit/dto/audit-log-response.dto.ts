@@ -8,7 +8,15 @@ export class AuditLogItemDto {
   dataISO: string; // "2026-09-07" — usado pelo filtro de data (input type="date")
   usuario: string;
   email: string;
-  tipo: 'login' | 'cadastro' | 'plano' | 'mentor' | 'lgpd';
+  tipo:
+    | 'login'
+    | 'cadastro'
+    | 'plano'
+    | 'mentor'
+    | 'lgpd'
+    | 'interesse'
+    | 'match'
+    | 'ia';
   evento: string;
   acao: string;
   resultado: 'Sucesso' | 'Falha' | 'Pendente';

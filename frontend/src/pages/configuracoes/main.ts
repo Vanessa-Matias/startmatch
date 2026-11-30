@@ -14,6 +14,28 @@ renderNav(
   usuario.tipo,
 );
 
+// Atalho para editar o perfil: fica aqui (e não numa foto na barra do menu),
+// para a pessoa ter um só caminho até as informações da conta.
+const PERFIL_POR_TIPO: Partial<Record<TipoUsuario, string>> = {
+  startup: '../meu-perfil-startup/index.html',
+  investidor: '../meu-perfil-investidor/index.html',
+  mentor: '../perfil-mentor/index.html',
+};
+const hrefPerfil = PERFIL_POR_TIPO[usuario.tipo];
+const primeiraSecao = document.querySelector<HTMLElement>('.standard-config-section');
+if (hrefPerfil && primeiraSecao) {
+  const cartao = document.createElement('section');
+  cartao.className = 'config-card standard-config-section';
+  cartao.innerHTML = `
+    <div class="config-card-header">
+      <h2 class="config-card-title">Seu perfil</h2>
+      <p class="config-card-description">Foto, apresentação, contatos e redes sociais que as outras pessoas veem na plataforma.</p>
+    </div>
+    <a class="btn btn-primary" href="${hrefPerfil}">Editar meu perfil</a>`;
+  primeiraSecao.before(cartao);
+}
+
+
 
 /* =========================================================
    ELEMENTOS
@@ -1393,6 +1415,141 @@ function configurarConformidadeLegal(): void {
 
 
 /* =========================================================
+   MEUS DADOS E PRIVACIDADE (LGPD, art. 18)
+   Baixar uma cópia dos dados e pedir a exclusão da conta.
+   ========================================================= */
+
+interface RespostaSolicitacao {
+  protocolo: string;
+  mensagem: string;
+}
+
+const ROTAS_PERFIL: Partial<Record<TipoUsuario, string>> = {
+  startup: '/startups/me',
+  investidor: '/investors/me',
+  mentor: '/mentors/me',
+};
+
+async function montarCopiaDosDados(): Promise<Record<string, unknown>> {
+  const rotas: Record<string, string> = {
+    conta: '/users/me',
+    consentimentos: '/lgpd/consent',
+    interessesEnviados: '/interests/sent',
+    interessesRecebidos: '/interests/received',
+    matches: '/matches',
+    planoDeNegocio: '/business-canvas/me',
+  };
+  const rotaPerfil = ROTAS_PERFIL[usuario.tipo];
+  if (rotaPerfil) {
+    rotas.perfil = rotaPerfil;
+  }
+
+  const chaves = Object.keys(rotas);
+  const resultados = await Promise.allSettled(
+    chaves.map((chave) => api.get<unknown>(rotas[chave])),
+  );
+
+  const dados: Record<string, unknown> = {
+    geradoEm: new Date().toISOString(),
+    observacao:
+      'Cópia dos dados pessoais tratados pelo StartMatch (LGPD, art. 18). Itens ausentes não existem para a sua conta.',
+  };
+  chaves.forEach((chave, i) => {
+    const r = resultados[i];
+    if (r.status === 'fulfilled') {
+      dados[chave] = r.value;
+    }
+  });
+  return dados;
+}
+
+function baixarJson(nomeArquivo: string, conteudo: unknown): void {
+  const blob = new Blob([JSON.stringify(conteudo, null, 2)], {
+    type: 'application/json',
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nomeArquivo;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function configurarMeusDados(): void {
+  const referencia = document.querySelector<HTMLElement>('.config-legal');
+  if (!referencia || usuario.tipo === 'admin') {
+    return;
+  }
+
+  const cartao = document.createElement('section');
+  cartao.className = 'config-card standard-config-section';
+  cartao.id = 'config-meus-dados';
+  cartao.innerHTML = `
+    <div class="config-card-header">
+      <h2 class="config-card-title">Meus dados e privacidade</h2>
+      <p class="config-card-description">
+        Seus direitos pela LGPD: baixe uma cópia dos seus dados ou peça a exclusão da conta.
+        Leia os <a href="../termos/index.html" target="_blank" rel="noopener">Termos de Uso e a Política de Privacidade</a>.
+      </p>
+    </div>
+    <div class="config-account-actions" style="justify-content:flex-start;gap:12px;flex-wrap:wrap">
+      <button class="btn btn-primary" type="button" id="btn-baixar-dados">Baixar meus dados</button>
+      <button class="btn" type="button" id="btn-pedir-exclusao">Solicitar exclusão da conta</button>
+    </div>
+    <p class="config-success-message" id="meus-dados-sucesso" aria-live="polite"></p>
+    <p class="form-error config-message" id="meus-dados-erro" aria-live="polite"></p>`;
+  referencia.before(cartao);
+
+  const btnBaixar = cartao.querySelector<HTMLButtonElement>('#btn-baixar-dados')!;
+  const btnExcluir = cartao.querySelector<HTMLButtonElement>('#btn-pedir-exclusao')!;
+  const okEl = cartao.querySelector<HTMLElement>('#meus-dados-sucesso')!;
+  const erroEl = cartao.querySelector<HTMLElement>('#meus-dados-erro')!;
+
+  const limpar = (): void => {
+    okEl.textContent = '';
+    erroEl.textContent = '';
+  };
+
+  btnBaixar.addEventListener('click', async () => {
+    limpar();
+    btnBaixar.disabled = true;
+    try {
+      const dados = await montarCopiaDosDados();
+      baixarJson('meus-dados-startmatch.json', dados);
+      okEl.textContent = 'Pronto! O arquivo meus-dados-startmatch.json foi baixado.';
+      // Registra o pedido de acesso (protocolo) sem travar o download se falhar.
+      api.post<RespostaSolicitacao>('/lgpd/solicitacoes', { tipo: 'acesso' }).catch(() => undefined);
+    } catch {
+      erroEl.textContent = 'Não foi possível gerar a cópia agora. Tente novamente.';
+    } finally {
+      btnBaixar.disabled = false;
+    }
+  });
+
+  btnExcluir.addEventListener('click', async () => {
+    limpar();
+    const confirmou = window.confirm(
+      'Solicitar a exclusão da sua conta e dos seus dados pessoais? A equipe vai analisar o pedido, que não pode ser desfeito depois de atendido.',
+    );
+    if (!confirmou) {
+      return;
+    }
+    btnExcluir.disabled = true;
+    try {
+      const r = await api.post<RespostaSolicitacao>('/lgpd/solicitacoes', { tipo: 'exclusao' });
+      okEl.textContent = `Pedido registrado. Protocolo ${r.protocolo}. ${r.mensagem}`;
+    } catch (e) {
+      erroEl.textContent =
+        e instanceof ApiError ? e.message : 'Não foi possível registrar o pedido agora.';
+      btnExcluir.disabled = false;
+    }
+  });
+}
+
+
+/* =========================================================
    ESTRELAS
    ========================================================= */
 
@@ -1696,8 +1853,10 @@ function init(): void {
     5,
   );
 
+  configurarMeusDados();
+
   configurarConformidadeLegal();
 }
 
 
-init();
+init();

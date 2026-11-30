@@ -187,3 +187,29 @@ export class RecomendarStartupsDto {
   @IsIn(['sugerir_conversa', 'nao_recomendar', 'pendencia'])
   mostrar?: 'sugerir_conversa' | 'nao_recomendar' | 'pendencia';
 }
+
+// ---- Recomendação de vários INVESTIDORES para uma startup (visão da startup) ----
+export class InvestidorRecomendacaoDto extends FichaInvestidorDto {
+  @IsInt()
+  id: number;
+}
+
+export class RecomendarInvestidoresDto {
+  // A startup logada (mesma ficha usada na visão do investidor).
+  @IsObject()
+  @ValidateNested()
+  @Type(() => StartupRecomendacaoDto)
+  startup: StartupRecomendacaoDto;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => InvestidorRecomendacaoDto)
+  investidores: InvestidorRecomendacaoDto[];
+
+  // Opcional: devolve só os investidores com esta decisão (usado no modo de teste).
+  @IsOptional()
+  @IsIn(['sugerir_conversa', 'nao_recomendar', 'pendencia'])
+  mostrar?: 'sugerir_conversa' | 'nao_recomendar' | 'pendencia';
+}

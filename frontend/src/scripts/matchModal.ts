@@ -100,6 +100,8 @@ export interface MatchModalDados {
   /** Imagens (avatar/logo) das duas pontas; sem elas, mostra as iniciais. */
   imgVoce?: string;
   imgOutro?: string;
+  /** Se informado, mostra também o botão "Enviar mensagem" (abre a conversa). */
+  hrefMensagem?: string;
   /** true = match de demonstração (mostra o aviso "simulação"). */
   simulado?: boolean;
 }
@@ -198,6 +200,7 @@ export function abrirModalMatch(dados: MatchModalDados): void {
       </p>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" data-fechar>Continuar explorando</button>
+        ${dados.hrefMensagem ? `<a class="btn btn-outline" href="${escapeHtml(dados.hrefMensagem)}">Enviar mensagem</a>` : ''}
         <a class="btn btn-primary" href="${escapeHtml(dados.hrefMatches)}">Ver meus matches</a>
       </div>
     </div>

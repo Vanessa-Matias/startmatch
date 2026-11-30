@@ -9,6 +9,7 @@
 import { api } from '../../scripts/api';
 import { requireAuth } from '../../scripts/auth';
 import { renderNav } from '../../scripts/nav';
+import { redesSociaisHtml } from '../../scripts/redesSociais';
 import { TOTAL_CORES_LOGO, avatarImg, logoStartup } from '../../scripts/avatars';
 import { escapeHtml } from '../../scripts/investidor';
 import {
@@ -22,7 +23,7 @@ import {
   salvarExtraStartup,
   type ExtraStartup,
 } from '../../scripts/perfilExtra';
-import { PLANOS_STARTUP_INFO, planosOpcoesHtml, seloLinkedin, seloPlano } from '../../scripts/perfilUi';
+import { PLANOS_STARTUP_INFO, planosOpcoesHtml, seloPlano } from '../../scripts/perfilUi';
 import { UFS } from '../../scripts/ufs';
 import { iniciarAssistente } from '../../scripts/wizard';
 import type { EstagioStartup, PlanoAssinatura, Segmento, Startup } from '../../scripts/types';
@@ -44,6 +45,9 @@ const campo = <T extends HTMLElement>(id: string) => document.getElementById(id)
 const nomeEl = campo<HTMLInputElement>('nome');
 const fundadorEl = campo<HTMLInputElement>('fundador');
 const linkedinEl = campo<HTMLInputElement>('linkedin');
+const youtubeEl = campo<HTMLInputElement>('youtube');
+const instagramEl = campo<HTMLInputElement>('instagram');
+const siteEl = campo<HTMLInputElement>('site');
 const emailEl = campo<HTMLInputElement>('email');
 const cidadeEl = campo<HTMLInputElement>('cidade');
 const ufEl = campo<HTMLSelectElement>('uf');
@@ -66,6 +70,9 @@ function lerFormulario(): ExtraStartup {
     nome: nomeEl.value.trim(),
     fundador: fundadorEl.value.trim(),
     linkedin: linkedinEl.value.trim() || 'https://www.linkedin.com/',
+    youtube: youtubeEl.value.trim(),
+    instagram: instagramEl.value.trim(),
+    site: siteEl.value.trim(),
     email: emailEl.value.trim(),
     cidade: cidadeEl.value.trim(),
     uf: ufEl.value,
@@ -147,7 +154,7 @@ function desenharPrevia(): void {
         <p class="previa-cargo">${escapeHtml(e.cidade)}/${escapeHtml(e.uf)} · ${ESTAGIO_LABEL[e.estagio]}</p>
       </div>
     </div>
-    <div class="selos">${seloLinkedin(e.linkedin)}${seloPlano(e.plano)}</div>
+    <div class="selos">${seloPlano(e.plano)}</div>
     <p>${escapeHtml(e.descricao)}</p>
     <p class="text-muted">${escapeHtml(e.bio)}</p>
     <ul class="previa-info">
@@ -155,6 +162,7 @@ function desenharPrevia(): void {
       <li><strong>Segmentos:</strong> ${e.segmentos.length ? escapeHtml(e.segmentos.join(', ')) : '—'}</li>
       <li><strong>Pitch de 5 min:</strong> ${planoPago(e.plano) ? (e.pitchArquivo ? 'enviado' : 'ainda sem vídeo') : 'disponível no plano Plus ou Premium'}</li>
     </ul>
+    ${redesSociaisHtml(e)}
   `;
 }
 
@@ -162,6 +170,9 @@ function preencher(e: ExtraStartup): void {
   nomeEl.value = e.nome;
   fundadorEl.value = e.fundador;
   linkedinEl.value = e.linkedin;
+  youtubeEl.value = e.youtube;
+  instagramEl.value = e.instagram;
+  siteEl.value = e.site;
   emailEl.value = e.email;
   cidadeEl.value = e.cidade;
   ufEl.value = e.uf;
@@ -172,7 +183,7 @@ function preencher(e: ExtraStartup): void {
   logoCor = e.logoCor;
   pitchArquivo = e.pitchArquivo;
   pitchTitulo = e.pitchTitulo;
-  planosEl.innerHTML = planosOpcoesHtml('plano', planoSimulado('startup') ?? e.plano, PLANOS_STARTUP_INFO);
+  planosEl.innerHTML = planosOpcoesHtml('plano', planoSimulado('startup'), PLANOS_STARTUP_INFO);
 }
 
 async function init(): Promise<void> {

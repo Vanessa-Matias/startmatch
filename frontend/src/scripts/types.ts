@@ -249,7 +249,7 @@ export interface AuditLogItem {
   dataISO: string;
   usuario: string;
   email: string;
-  tipo: 'cadastro' | 'login' | 'plano' | 'mentor' | 'lgpd';
+  tipo: 'cadastro' | 'login' | 'plano' | 'mentor' | 'lgpd' | 'interesse' | 'match' | 'ia';
   evento: string;
   acao: string;
   resultado: 'Sucesso' | 'Falha' | 'Pendente';

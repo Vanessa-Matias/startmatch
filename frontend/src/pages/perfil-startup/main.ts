@@ -9,6 +9,7 @@
 import { api, ApiError } from '../../scripts/api';
 import { requireAuth } from '../../scripts/auth';
 import { renderNav } from '../../scripts/nav';
+import { redesSociaisHtml } from '../../scripts/redesSociais';
 import { abrirModalMatch, iniciais } from '../../scripts/matchModal';
 import { escapeHtml } from '../../scripts/investidor';
 import { avatarImg, avatarSrc } from '../../scripts/avatars';
@@ -26,7 +27,6 @@ import {
   pitchBloqueadoHtml,
   pitchPlayerHtml,
   seloDemo,
-  seloLinkedin,
   seloPlano,
   seloVerificado,
   rosetaVerificada,
@@ -79,7 +79,6 @@ function renderStartup(startup: Startup, ehDemo: boolean, ehMeu: boolean): void 
         <p class="sub">${escapeHtml(startup.cidade)}/${escapeHtml(startup.uf)} · ${ESTAGIO_LABEL[startup.estagio] ?? startup.estagio}</p>
         <div class="selos">
           ${plano === 'premium' ? seloVerificado('Startup verificada') : ''}
-          ${fundador ? seloLinkedin(extra.linkedin, `LinkedIn de ${fundador.split(' ')[0]}`) : seloLinkedin(extra.linkedin)}
           ${seloPlano(plano)}
           ${ehDemo ? seloDemo() : ''}
         </div>
@@ -119,6 +118,11 @@ function renderStartup(startup: Startup, ehDemo: boolean, ehMeu: boolean): void 
               </section>`
             : ''
         }
+
+        ${(() => {
+          const redes = redesSociaisHtml(extra, '');
+          return redes ? `<section class="perfil-bloco"><h2>Redes sociais</h2>${redes}</section>` : '';
+        })()}
 
         <section class="perfil-bloco" id="acoes-slot"></section>
       </aside>

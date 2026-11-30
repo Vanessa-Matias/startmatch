@@ -18,7 +18,9 @@
 // decorativo, ver scripts/particleNetwork.ts.)
 
 import { api, ApiError } from '../../scripts/api';
-import { login, dashboardPathForRole } from '../../scripts/auth';
+import { clearSession, login, dashboardPathForRole } from '../../scripts/auth';
+import { ligarModoDemo } from '../../scripts/mock';
+import { definirPlanoSimulado } from '../../scripts/perfilExtra';
 import { initParticleNetwork } from '../../scripts/particleNetwork';
 import { initPasswordToggles } from '../../scripts/passwordToggle';
 import type { TipoUsuario } from '../../scripts/types';
@@ -151,6 +153,7 @@ function iniciarAcessoRapido(): void {
     <h1 id="acesso-rapido-titulo">Acesso rápido para <span class="highlight sm-gradient-text">demonstração</span></h1>
     <p>Escolha um perfil para entrar direto no painel.</p>
     <p class="form-error" id="acesso-erro" role="alert"></p>
+    <p class="text-muted" id="acesso-status" aria-live="polite"></p>
     <div class="acesso-botoes">
       ${CONTAS_DEMO.map(
         (c, i) => `
@@ -168,11 +171,70 @@ function iniciarAcessoRapido(): void {
     btn.addEventListener('click', () => {
       const conta = CONTAS_DEMO[Number(btn.dataset.conta)];
       secao.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.disabled = true));
-      void autenticar(conta.email, conta.senha, 500).catch(() => {
-        secao.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.disabled = false));
-      });
+      void entrarRapido(conta);
     });
   });
+}
+
+// Por padrão o acesso rápido abre o MODO DEMONSTRAÇÃO na hora (sem chamar a API):
+// ideal para apresentar, pois não depende de internet, banco ou servidor acordando,
+// e cada pessoa da plateia fica com os seus próprios dados de exemplo.
+// VITE_DEMO_MODO=real: tenta antes a conta de teste real (por até 2,5 s) e só cai
+// no modo demonstração se ela não responder. As contas reais continuam acessíveis
+// pelo formulário de e-mail e senha.
+const TEMPO_CONTA_REAL_MS = 2500;
+const TENTAR_CONTA_REAL = (import.meta.env.VITE_DEMO_MODO as string | undefined) === 'real';
+
+function comLimiteDeTempo<T>(promessa: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const relogio = window.setTimeout(() => reject(new Error('tempo esgotado')), ms);
+    promessa.then(
+      (valor) => {
+        window.clearTimeout(relogio);
+        resolve(valor);
+      },
+      (erro: unknown) => {
+        window.clearTimeout(relogio);
+        reject(erro instanceof Error ? erro : new Error('falha'));
+      },
+    );
+  });
+}
+
+// Entra com a conta de teste real (login + perfil existente). Falhou por qualquer
+// motivo (conta que não existe no banco, API fora do ar ou lenta)? Entra no MODO
+// DEMONSTRAÇÃO: o site abre com dados de exemplo, sem pedir senha. Nada é gravado
+// no banco de dados nesse modo.
+async function entrarRapido(conta: (typeof CONTAS_DEMO)[number]): Promise<void> {
+  const statusEl = document.getElementById('acesso-status');
+  const erroEl = document.getElementById('acesso-erro');
+  if (erroEl) erroEl.textContent = '';
+  if (statusEl) statusEl.textContent = 'Entrando…';
+
+  if (TENTAR_CONTA_REAL) {
+    try {
+      await comLimiteDeTempo(
+        (async () => {
+          const usuario = await login(conta.email, conta.senha);
+          await api.get(PROFILE_CHECK_PATH[usuario.tipo]!);
+          return usuario;
+        })(),
+        TEMPO_CONTA_REAL_MS,
+      );
+      redirectTo(dashboardPathForRole(conta.tipo), 300);
+      return;
+    } catch {
+      // segue para o modo demonstração
+    }
+  }
+
+  clearSession();
+  ligarModoDemo();
+  // Na demonstração, startup e investidor já entram no plano PREMIUM: quem assiste vê
+  // a IA explicada, os contatos, o selo de verificado, o destaque etc.
+  if (conta.tipo === 'startup' || conta.tipo === 'investidor') definirPlanoSimulado(conta.tipo, 'premium');
+  if (statusEl) statusEl.textContent = 'Abrindo o painel de demonstração…';
+  redirectTo(dashboardPathForRole(conta.tipo), 300);
 }
 
 iniciarAcessoRapido();

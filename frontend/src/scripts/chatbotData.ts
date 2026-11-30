@@ -36,13 +36,13 @@ export const ANSWERS: Record<string, string> = {
   '3':
     'Clique em "Criar conta", escolha seu perfil (startup, investidor ou mentor), informe nome, e-mail e uma senha de exatamente 8 caracteres (letras e/ou números), aceite os termos e complete o seu perfil. Criar a conta é grátis.',
   '4':
-    'Planos para Startups:\n• Básico: grátis\n• Plus: R$ 550/mês, com interesses ilimitados e 1 mentoria por mês\n• Premium: R$ 800/mês, com prioridade no match, destaque na seção Premium dos investidores, relatório de compatibilidade, selo verificado e 2 mentorias por mês\n(No Básico a startup pode demonstrar até 3 interesses por mês.)',
+    'Planos para Startups:\n• Básico: grátis\n• Plus: R$ 550/mês, com interesses ilimitados, 2 mentorias por mês, IA que indica os investidores mais compatíveis, contatos dos investidores, vídeo de pitch e calendário completo de eventos\n• Premium: R$ 800/mês, com tudo do Plus + 3 mentorias por mês, análise da IA explicada, prioridade no match e perfil em destaque, selo verificado, relatório de compatibilidade e editais/hackathons\n(No Básico a startup pode demonstrar até 3 interesses por mês. A conversa com o investidor acontece depois do match em todos os planos.)',
   '5':
-    'Planos para Investidores:\n• Básico: grátis\n• Plus: R$ 700/mês, com dashboard completo, filtros avançados e interesses ilimitados\n• Premium: R$ 1.200/mês, com seção Premium, aviso de novas startups compatíveis, relatórios e exportação de listas\n(No Básico o investidor tem dashboard simples, filtros básicos e até 3 interesses por mês.)',
+    'Planos para Investidores:\n• Básico: grátis\n• Plus: R$ 700/mês, com dashboard completo, filtros avançados, interesses ilimitados, IA que indica as startups mais compatíveis, contatos e vídeo de pitch das startups e calendário completo de eventos\n• Premium: R$ 1.200/mês, com tudo do Plus + análise da IA explicada, seção Premium, aviso de novas startups compatíveis, relatórios, exportação de listas e editais/hackathons\n(No Básico o investidor tem dashboard simples, filtros básicos e até 3 interesses por mês.)',
   '6':
     'Mentores são voluntários e não pagam assinatura. Eles ganham selo de verificado, badge de Parceiro Porto Digital, certificado a cada mentoria realizada e podem conversar diretamente com startups e investidores. Cada mentor define duração (30 min ou 1h), quantas mentorias faz por mês, dias, horários e modalidade (presencial, híbrido ou remoto).',
   '7':
-    'Mentorias: a startup do plano Plus tem 1 mentoria por mês e a do Premium tem 2. No Básico não há mentorias incluídas. Você escolhe o mentor, pede o horário, o mentor aceita ou recusa e, depois da sessão, ele marca como realizada e o certificado é gerado.',
+    'Mentorias: a startup do plano Plus tem 2 mentorias por mês e a do Premium tem 3. No Básico não há mentorias incluídas. Você escolhe o mentor, pede o horário, o mentor aceita ou recusa e, depois da sessão, ele marca como realizada e o certificado é gerado.',
   '8':
     'O match compara segmento de atuação, estágio/faixa de investimento e localização. Quando os dois lados demonstram interesse, nasce o match e a conversa é liberada. O cadastro exige consentimento explícito (LGPD), e cada consentimento fica registrado.',
   '9':

@@ -1,0 +1,400 @@
+<!--
+  Tela: Termos de Uso e Política de Privacidade (Área Pública)
+  ============================================================
+  Documento oficial da plataforma (versão 1.0 — mesma versão registrada no
+  consentimento LGPD do cadastro). Página pública: pode ser lida sem login,
+  antes de criar a conta. Sem chamadas de API.
+-->
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StartMatch — Termos e Privacidade</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0f2148" />
+    <link rel="stylesheet" href="../../styles/variables.css" />
+    <link rel="stylesheet" href="../../styles/global.css" />
+    <link rel="stylesheet" href="../../styles/components.css" />
+    <link rel="stylesheet" href="../../styles/perfil.css" />
+    <style>
+      .doc-legal {
+        max-width: 820px;
+        margin: 0 auto;
+      }
+      .doc-legal .doc-meta {
+        color: var(--color-text-muted);
+        font-size: 0.9rem;
+        margin: 0 0 var(--spacing-md);
+      }
+      .doc-legal .doc-indice {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 var(--spacing-lg);
+      }
+      .doc-legal .doc-indice a {
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #eef3ff;
+        color: #2f6feb;
+        font-size: 0.9rem;
+        text-decoration: none;
+      }
+      .doc-legal h2 {
+        font-size: 1.35rem;
+        margin: var(--spacing-xl) 0 var(--spacing-sm);
+        scroll-margin-top: 90px;
+      }
+      .doc-legal h3 {
+        font-size: 1.05rem;
+        margin: var(--spacing-md) 0 6px;
+      }
+      .doc-legal p,
+      .doc-legal li {
+        line-height: 1.65;
+        font-size: 0.97rem;
+      }
+      .doc-legal ul {
+        padding-left: 1.2rem;
+        margin: 6px 0 var(--spacing-sm);
+      }
+      .doc-legal .doc-aviso {
+        background: #fff8e6;
+        border: 1px solid #f3dca1;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin: var(--spacing-md) 0;
+      }
+      .doc-legal table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0 var(--spacing-md);
+        font-size: 0.92rem;
+      }
+      .doc-legal th,
+      .doc-legal td {
+        border: 1px solid #dfe5f1;
+        padding: 8px 10px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .doc-legal th {
+        background: #f3f6fc;
+      }
+      @media (max-width: 720px) {
+        .doc-legal table,
+        .doc-legal thead,
+        .doc-legal tbody,
+        .doc-legal tr,
+        .doc-legal th,
+        .doc-legal td {
+          display: block;
+        }
+        .doc-legal thead {
+          display: none;
+        }
+        .doc-legal tr {
+          margin-bottom: 10px;
+          border: 1px solid #dfe5f1;
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        .doc-legal td {
+          border: 0;
+          border-bottom: 1px solid #eef1f7;
+        }
+        .doc-legal td::before {
+          content: attr(data-rotulo) ': ';
+          font-weight: 600;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="navbar">
+      <div class="container">
+        <a href="../home/index.html">StartMatch</a>
+
+        <nav class="public-menu" aria-label="Navegação principal">
+          <button
+            type="button"
+            class="nav-toggle"
+            aria-expanded="false"
+            aria-controls="public-menu-links"
+            aria-label="Abrir menu"
+          >
+            <span></span><span></span><span></span>
+          </button>
+
+          <div class="public-menu-links" id="public-menu-links">
+          <a href="../home/index.html">Home</a>
+
+          <a href="./index.html">Sobre</a>
+
+          <a href="../como-funciona/index.html">Como funciona</a>
+
+          <a href="../recursos/index.html">Recursos</a>
+
+          <a href="../planos/index.html">Planos</a>
+
+          <!-- Quem criou o StartMatch: no computador abre um menu suspenso;
+               no celular fica dentro do painel do botão de menu. -->
+          <details class="nav-creators">
+            <summary>
+              <span class="nav-creators-long">Quem criou o StartMatch</span>
+              <span class="nav-creators-short">Quem criou</span>
+            </summary>
+            <div class="nav-creators-list">
+              <a class="nav-creator" data-creator="agnes" href="https://www.linkedin.com/in/agneslribeiro/" target="_blank" rel="noopener noreferrer">Agnes Letícia</a>
+              <a class="nav-creator" data-creator="vanessa" href="https://www.linkedin.com/in/vanessamatiasdev/" target="_blank" rel="noopener noreferrer">Vanessa Matias</a>
+              <a class="nav-creator" data-creator="wedja" href="https://www.linkedin.com/in/wedja-sousa-43639b19b/" target="_blank" rel="noopener noreferrer">Wedja Souza</a>
+            </div>
+          </details>
+
+
+
+          <a href="../login/index.html">Entrar</a>
+
+          <a class="btn btn-accent" href="../onboarding/index.html">
+            Criar conta
+          </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <section class="page-hero">
+      <div class="container">
+        <h1>Termos de Uso e Privacidade</h1>
+        <p class="lead">
+          Como o StartMatch funciona, o que esperamos de quem usa e como
+          tratamos os seus dados pessoais, conforme a LGPD.
+        </p>
+      </div>
+    </section>
+
+    <div class="container">
+      <article class="doc-legal">
+        <div class="spacer-lg"></div>
+        <p class="doc-meta">Versão 1.0 · Vigência a partir de 28/11/2026</p>
+
+        <nav class="doc-indice" aria-label="Índice do documento">
+          <a href="#termos">Termos de Uso</a>
+          <a href="#privacidade">Política de Privacidade</a>
+          <a href="#direitos">Seus direitos</a>
+          <a href="#seguranca">Segurança</a>
+          <a href="#ia">Uso de IA</a>
+          <a href="#contato">Contato</a>
+        </nav>
+
+        <div class="doc-aviso">
+          <strong>Projeto acadêmico.</strong> O StartMatch foi desenvolvido como
+          Projeto Integrador. Os dados cadastrados devem ser os que a pessoa
+          aceita compartilhar nesse contexto; não cadastre informações
+          sensíveis ou confidenciais além do necessário.
+        </div>
+
+        <h2 id="termos">1. Termos de Uso</h2>
+
+        <h3>1.1 O que é o StartMatch</h3>
+        <p>
+          O StartMatch é uma plataforma de matchmaking que aproxima startups,
+          investidores-anjo e mentores do ecossistema de inovação. A plataforma
+          facilita o contato e a análise de compatibilidade; ela
+          <strong>não intermedeia investimentos</strong>, não custodia
+          dinheiro e não garante que um match resulte em negócio.
+        </p>
+
+        <h3>1.2 Cadastro e conta</h3>
+        <ul>
+          <li>
+            O cadastro exige informações verdadeiras e atualizadas. Cada conta
+            é pessoal e a senha é de responsabilidade de quem a cria.
+          </li>
+          <li>
+            Há três perfis (startup, investidor e mentor) e um perfil
+            administrativo da equipe.
+          </li>
+          <li>
+            Podemos suspender contas com informações falsas, uso abusivo ou que
+            violem estes termos.
+          </li>
+        </ul>
+
+        <h3>1.3 Regras de uso</h3>
+        <ul>
+          <li>Não se passar por outra pessoa ou empresa.</li>
+          <li>Não enviar conteúdo ilegal, ofensivo ou que viole direitos de terceiros.</li>
+          <li>
+            Usar os contatos obtidos pela plataforma apenas para fins
+            profissionais relacionados ao match.
+          </li>
+          <li>Não tentar burlar limites de plano, a segurança ou o funcionamento do sistema.</li>
+        </ul>
+
+        <h3>1.4 Planos, interesses e mentorias</h3>
+        <p>
+          O plano Básico permite 3 manifestações de interesse por mês, sem
+          mentorias incluídas. Os planos Plus e Premium têm interesses
+          ilimitados e incluem, respectivamente, 2 e 3 mentorias por mês.
+          Mensagens só podem ser trocadas depois que o interesse é mútuo
+          (match). Valores e condições vigentes ficam na página de
+          <a href="../planos/index.html">Planos</a>.
+        </p>
+
+        <h3>1.5 Responsabilidade</h3>
+        <p>
+          As informações dos perfis são de responsabilidade de quem as
+          cadastrou. As análises e a pontuação de compatibilidade são
+          <strong>apoio à decisão</strong>, não recomendação financeira nem
+          jurídica; cada pessoa deve avaliar por conta própria antes de
+          negociar. A plataforma é oferecida no estado em que se encontra, sem
+          garantia de disponibilidade ininterrupta.
+        </p>
+
+        <h2 id="privacidade">2. Política de Privacidade</h2>
+
+        <h3>2.1 Quem trata os dados</h3>
+        <p>
+          A equipe do StartMatch (Projeto Integrador) é a controladora dos
+          dados tratados na plataforma, nos termos da Lei nº 13.709/2018
+          (LGPD).
+        </p>
+
+        <h3>2.2 Quais dados tratamos e para quê</h3>
+        <table>
+          <thead>
+            <tr><th>Dados</th><th>Finalidade</th><th>Base legal (LGPD)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-rotulo="Dados">Nome, e-mail e senha (guardada apenas como hash)</td>
+              <td data-rotulo="Finalidade">Criar e proteger a conta, autenticar o acesso</td>
+              <td data-rotulo="Base legal">Execução de contrato (art. 7º, V)</td>
+            </tr>
+            <tr>
+              <td data-rotulo="Dados">Perfil de startup, investidor ou mentor (segmentos, estágio, cidade/UF, faixa de investimento, CNPJ, descrição)</td>
+              <td data-rotulo="Finalidade">Busca, match e análise de compatibilidade</td>
+              <td data-rotulo="Base legal">Execução de contrato (art. 7º, V)</td>
+            </tr>
+            <tr>
+              <td data-rotulo="Dados">Telefone, e-mail e LinkedIn de contato (opcionais)</td>
+              <td data-rotulo="Finalidade">Exibir o contato ao match, somente se a pessoa autorizar</td>
+              <td data-rotulo="Base legal">Consentimento (art. 7º, I)</td>
+            </tr>
+            <tr>
+              <td data-rotulo="Dados">Interesses, matches, mensagens e mentorias</td>
+              <td data-rotulo="Finalidade">Operar o relacionamento entre as partes</td>
+              <td data-rotulo="Base legal">Execução de contrato (art. 7º, V)</td>
+            </tr>
+            <tr>
+              <td data-rotulo="Dados">Registros de consentimento e log de auditoria (cadastro, login, interesses, matches, uso da IA, pedidos LGPD)</td>
+              <td data-rotulo="Finalidade">Segurança, prevenção a fraudes e prestação de contas</td>
+              <td data-rotulo="Base legal">Legítimo interesse (art. 7º, IX) e cumprimento de obrigação legal (art. 7º, II)</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Não coletamos dados pessoais sensíveis (art. 5º, II da LGPD) e a
+          plataforma não é destinada a menores de 18 anos.
+        </p>
+
+        <h3>2.3 Compartilhamento</h3>
+        <ul>
+          <li>
+            <strong>Com outros usuários:</strong> o que consta do perfil
+            público (segmento, estágio, cidade, descrição) aparece na busca e
+            nas sugestões. Dados de contato só aparecem se a pessoa tiver
+            autorizado.
+          </li>
+          <li>
+            <strong>Provedores de infraestrutura:</strong> hospedagem do
+            site e da API e banco de dados em nuvem, que tratam os dados em
+            nosso nome.
+          </li>
+          <li>
+            <strong>Provedor de IA:</strong> veja a seção 5. Nenhum dado é
+            vendido ou usado para publicidade.
+          </li>
+        </ul>
+
+        <h3>2.4 Por quanto tempo guardamos</h3>
+        <p>
+          Os dados da conta e do perfil são mantidos enquanto a conta estiver
+          ativa. Depois de um pedido de exclusão, os dados pessoais são
+          removidos ou anonimizados, exceto os registros que precisamos manter
+          por obrigação legal ou para segurança e auditoria.
+        </p>
+
+        <h2 id="direitos">3. Seus direitos como titular</h2>
+        <p>Pelo art. 18 da LGPD, você pode pedir:</p>
+        <ul>
+          <li>confirmação de que tratamos seus dados e acesso a eles;</li>
+          <li>correção de dados incompletos ou desatualizados (pelo seu perfil, a qualquer momento);</li>
+          <li>anonimização, bloqueio ou eliminação de dados desnecessários;</li>
+          <li>portabilidade dos dados;</li>
+          <li>eliminação dos dados tratados com consentimento e revogação do consentimento;</li>
+          <li>informação sobre com quem os dados são compartilhados.</li>
+        </ul>
+        <p>
+          <strong>Como exercer:</strong> logado, abra
+          <em>Configurações → Meus dados e privacidade</em>. Lá você pode
+          <strong>baixar uma cópia dos seus dados</strong> na hora (arquivo
+          JSON) e <strong>solicitar a exclusão da conta</strong>; cada pedido
+          gera um protocolo e fica registrado para a equipe atender. A
+          exclusão é tratada pela equipe, não é automática.
+        </p>
+
+        <h2 id="seguranca">4. Segurança</h2>
+        <ul>
+          <li>Senhas armazenadas somente como hash (bcrypt), nunca em texto puro.</li>
+          <li>Acesso por token com validade e controle de permissões por perfil.</li>
+          <li>Bloqueio temporário de 15 minutos após 5 tentativas de login erradas.</li>
+          <li>Limite de uso da IA por usuário e validação de todos os dados recebidos.</li>
+          <li>Registro de auditoria dos eventos relevantes.</li>
+        </ul>
+        <p>
+          Nenhum sistema é 100% seguro. Em caso de incidente que possa causar
+          risco relevante, os titulares afetados serão avisados conforme a
+          LGPD.
+        </p>
+
+        <h2 id="ia">5. Uso de inteligência artificial</h2>
+        <p>
+          A página <em>Análise com IA</em> usa regras de compatibilidade
+          definidas pela equipe e, quando disponível, um modelo de linguagem de
+          um provedor externo (Groq) para redigir a justificativa. Nesse
+          caso, são enviados apenas dados de negócio dos perfis comparados
+          (nome da startup ou do investidor, cidade/UF, segmentos, estágio,
+          faixa de investimento e CNPJ, quando houver). <strong>Não enviamos
+          e-mail, telefone, senha nem mensagens.</strong> A decisão (sugerir
+          conversa, não recomendar ou pendência) vem das regras; a IA não
+          decide sozinha e a análise é apoio, nunca garantia.
+        </p>
+
+        <h2 id="contato">6. Contato e alterações</h2>
+        <p>
+          Dúvidas e pedidos sobre dados pessoais: use a área
+          <em>Configurações → Meus dados e privacidade</em> ou fale com a
+          equipe pelos links de “Quem criou o StartMatch” no menu. Podemos
+          atualizar este documento; mudanças relevantes serão informadas na
+          plataforma e a versão fica registrada no seu consentimento.
+        </p>
+
+        <div class="spacer-xl"></div>
+      </article>
+    </div>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p class="copy copy-rights">
+          © 2026 StartMatch. Todos os direitos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

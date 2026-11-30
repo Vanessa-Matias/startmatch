@@ -21,6 +21,7 @@ import {
   type PerfilExtraMentor,
 } from '../../scripts/mentorDemo';
 import { renderNav } from '../../scripts/nav';
+import { redesSociaisHtml } from '../../scripts/redesSociais';
 import type { Mentor } from '../../scripts/types';
 
 const usuario = requireAuth(['mentor']);
@@ -37,6 +38,9 @@ const btnRemoverFoto = document.getElementById('remover-foto') as HTMLButtonElem
 const campo = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const nomeEl = campo<HTMLInputElement>('nome');
 const linkedinEl = campo<HTMLInputElement>('linkedin');
+const youtubeEl = campo<HTMLInputElement>('youtube');
+const instagramEl = campo<HTMLInputElement>('instagram');
+const siteEl = campo<HTMLInputElement>('site');
 const telefoneEl = campo<HTMLInputElement>('telefone');
 const emailContatoEl = campo<HTMLInputElement>('emailContato');
 const mostrarContatosEl = campo<HTMLInputElement>('mostrarContatos');
@@ -116,12 +120,21 @@ function renderPrevia(): void {
       <li><strong>Disponibilidade:</strong> ${escapeHtml(disponibilidadeEl.value.trim() || '—')}</li>
       <li><strong>Contatos:</strong> ${mostrarContatosEl.checked ? 'visíveis para startups Plus e Premium' : 'protegidos (você não autorizou)'}</li>
     </ul>
+    ${redesSociaisHtml({
+      linkedin: linkedinEl.value,
+      youtube: youtubeEl.value,
+      instagram: instagramEl.value,
+      site: siteEl.value,
+    })}
   `;
 }
 
 function preencher(mentor: Mentor, extra: PerfilExtraMentor): void {
   nomeEl.value = extra.nome || usuario.nome || '';
   linkedinEl.value = extra.linkedin;
+  youtubeEl.value = extra.youtube;
+  instagramEl.value = extra.instagram;
+  siteEl.value = extra.site;
   telefoneEl.value = extra.telefone;
   emailContatoEl.value = extra.emailContato;
   mostrarContatosEl.checked = extra.mostrarContatos;
@@ -136,7 +149,8 @@ function preencher(mentor: Mentor, extra: PerfilExtraMentor): void {
   especialidadesEl.value = (mentor.especialidades ?? []).join(', ');
   disponibilidadeEl.value = mentor.disponibilidade ?? '';
   vinculoEl.checked = Boolean(mentor.vinculoPortoDigital);
-  fotoAtual = extra.foto;
+  // sem foto salva: a foto fictícia (gerada por IA) do Rafael Cavalcanti, a mesma do painel
+  fotoAtual = extra.foto || '/imagens/mentores/rafael-cavalcanti.png';
   renderFoto();
   renderPrevia();
 }
@@ -211,6 +225,9 @@ form.addEventListener('submit', async (event) => {
       empresa: empresaEl.value.trim(),
       anosExperiencia: anos > 0 ? anos : null,
       linkedin: linkedinEl.value.trim(),
+      youtube: youtubeEl.value.trim(),
+      instagram: instagramEl.value.trim(),
+      site: siteEl.value.trim(),
       foto: fotoAtual,
       telefone: telefoneEl.value.trim(),
       emailContato: emailContatoEl.value.trim(),

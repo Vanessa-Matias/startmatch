@@ -19,8 +19,8 @@ export const LIMITE_INTERESSES_POR_MES: Record<PlanoAssinatura, number | null> =
 
 export const LIMITE_MENTORIAS_POR_MES: Record<PlanoAssinatura, number> = {
   [PlanoAssinatura.BASICO]: 0,
-  [PlanoAssinatura.PLUS]: 1,
-  [PlanoAssinatura.PREMIUM]: 2,
+  [PlanoAssinatura.PLUS]: 2,
+  [PlanoAssinatura.PREMIUM]: 3,
 };
 
 /** Primeiro instante do mês atual (usado para contar o uso mensal). */

@@ -4,6 +4,7 @@ import {
   carregarMentoriasDoMentor,
   iniciais,
   proximasSessoes,
+  type Solicitacao,
 } from '../../scripts/mentorDemo';
 import { renderNav } from '../../scripts/nav';
 import type { Mentor } from '../../scripts/types';
@@ -150,8 +151,28 @@ function aplicarAgendaSalva(): void {
 const proximasListEl = document.getElementById('proximas-list') as HTMLDivElement;
 const resumoSessoes = document.getElementById('resumo-sessoes') as HTMLElement;
 
+/** Sessões simuladas: aparecem enquanto o mentor ainda não aceitou nenhuma mentoria. */
+const SESSOES_EXEMPLO: Solicitacao[] = [
+  {
+    id: 'exemplo-1', mentoriaId: 0, startup: 'AgroSense', startupId: 0, cidade: 'Petrolina/PE',
+    tema: 'Pitch para investidores', data: 'Terça, 02/12', horario: '18:00 às 19:00', formato: 'Remoto',
+    mensagem: '', podeConcluir: false,
+  },
+  {
+    id: 'exemplo-2', mentoriaId: 0, startup: 'Saúde Já', startupId: 0, cidade: 'Recife/PE',
+    tema: 'Precificação e modelo de receita', data: 'Quinta, 04/12', horario: '19:00 às 20:00', formato: 'Híbrido',
+    mensagem: '', podeConcluir: false,
+  },
+  {
+    id: 'exemplo-3', mentoriaId: 0, startup: 'EduTrilha', startupId: 0, cidade: 'Caruaru/PE',
+    tema: 'Métricas de crescimento', data: 'Terça, 09/12', horario: '18:30 às 19:30', formato: 'Remoto',
+    mensagem: '', podeConcluir: false,
+  },
+];
+
 function renderProximasSessoes(): void {
-  const sessoes = proximasSessoes();
+  const reais = proximasSessoes();
+  const sessoes = reais.length ? reais : SESSOES_EXEMPLO;
   resumoSessoes.textContent = String(sessoes.length);
 
   if (sessoes.length === 0) {
@@ -176,7 +197,7 @@ function renderProximasSessoes(): void {
                 <p>${s.tema}</p>
               </div>
             </div>
-            <span class="badge-eyebrow badge-eyebrow--green">Confirmada</span>
+            <span class="badge-eyebrow badge-eyebrow--green">${s.startupId ? 'Confirmada' : 'Exemplo'}</span>
           </div>
           <div class="item-details">
             <div><span class="item-detail-label">Data</span><span class="item-detail-value">${s.data}</span></div>
@@ -184,7 +205,7 @@ function renderProximasSessoes(): void {
             <div><span class="item-detail-label">Formato</span><span class="item-detail-value">${s.formato}</span></div>
           </div>
           <div class="item-actions">
-            <a class="btn btn-outline" href="../mensagens/index.html?conversarCom=startup-${s.startupId}">Conversar com a startup</a>
+            <a class="btn btn-outline" href="../mensagens/index.html${s.startupId ? `?conversarCom=startup-${s.startupId}` : ''}">Conversar com a startup</a>
           </div>
         </article>
       `,
@@ -503,10 +524,11 @@ async function init(): Promise<void> {
         ? error.message
         : 'Erro ao carregar agenda.';
 
-        resumoDisponibilidade.textContent =
-      '—';
-    resumoStatus.textContent =
-      '—';
+        // sem API (demonstração): mostra a agenda simulada em vez de traços
+    aplicarAgendaSalva();
+    atualizarResumoDisponibilidade();
+    atualizarStatusDisponibilidade();
+    renderProximasSessoes();
   }
 }
 

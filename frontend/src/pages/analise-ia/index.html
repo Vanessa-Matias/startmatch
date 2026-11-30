@@ -1,6 +1,9 @@
 <!--
-  Tela: Análise de compatibilidade com IA (área do Investidor)
-  =============================================================
+  Tela: Análise de compatibilidade com IA (investidor E startup)
+  ===============================================================
+  A mesma tela atende os dois lados: investidor.ts (startups para o investidor,
+  POST /ai/recomendar-startups) e startup.ts (investidores para a startup,
+  POST /ai/recomendar-investidores). main.ts escolhe pelo tipo de usuário.
   Atividade de IA do PI. Fluxo: Entrada -> Verificação (regras em código) ->
   IA em execução (justificativa) -> Resultado -> Decisão humana.
   - Botão "Analisar com IA": compara o perfil do investidor com as startups do
@@ -93,6 +96,15 @@
       }
       .ia-rec { display: flex; flex-direction: column; gap: 10px; }
       .ia-rec-topo { display: flex; gap: 12px; align-items: center; }
+      /* foto/logo do investidor nos cards da visão da startup */
+      .ia-rec-avatar {
+        flex: none;
+        line-height: 0;
+      }
+      .ia-rec-avatar .av {
+        width: 44px !important;
+        height: 44px !important;
+      }
       .ia-rec-ico {
         flex: none;
         width: 44px;
@@ -247,10 +259,10 @@
             <div class="field ia-campo-largo">
               <label for="modo">Cenário</label>
               <select id="modo" class="select">
-                <option value="t1">Teste 1 — Startups compatíveis com você</option>
-                <option value="t2">Teste 2 — Startups incompatíveis com você</option>
-                <option value="t3">Teste 3 — Startups com dados contraditórios</option>
-                <option value="t4">Teste 4 — Startups com dados insuficientes</option>
+                <option value="t1">Startups compatíveis com você</option>
+                <option value="t2">Startups incompatíveis com você</option>
+                <option value="t3">Startups com dados contraditórios</option>
+                <option value="t4">Startups com dados insuficientes</option>
               </select>
             </div>
           </div>
