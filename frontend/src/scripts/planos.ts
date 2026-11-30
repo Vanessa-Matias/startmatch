@@ -64,7 +64,7 @@ export const PLANOS_STARTUP: PlanoDef[] = [
     recursos: [
       'Interesses ilimitados',
       '2 mentorias por mês com a rede de mentores',
-      'IA que indica os investidores mais compatíveis',
+      'IA que indica e explica os investidores mais compatíveis',
       'Vídeo de pitch para divulgar a sua startup',
       'Calendário completo de eventos e workshops',
     ],
@@ -79,7 +79,6 @@ export const PLANOS_STARTUP: PlanoDef[] = [
     herda: 'Tudo do Plus, e mais:',
     recursos: [
       '3 mentorias por mês',
-      'Análise da IA explicada: por que cada investidor combina',
       'Prioridade no match e perfil em destaque',
       'Selo de startup verificada',
       'Relatório de compatibilidade',
@@ -117,7 +116,7 @@ export const PLANOS_INVESTIDOR: PlanoDef[] = [
       'Dashboard completo com indicadores',
       'Filtros avançados de busca',
       'Interesses ilimitados',
-      'IA que indica as startups mais compatíveis',
+      'IA que indica e explica as startups mais compatíveis',
       'Vídeo de pitch das startups no perfil',
       'Calendário completo de eventos e workshops',
     ],
@@ -132,7 +131,6 @@ export const PLANOS_INVESTIDOR: PlanoDef[] = [
     herda: 'Tudo do Plus, e mais:',
     recursos: [
       'Aviso de novas startups compatíveis',
-      'Análise da IA explicada: por que cada startup combina',
       'Seção Premium com startups em destaque',
       'Relatórios e exportação de listas',
       'Editais, hackathons e eventos de tecnologia',
@@ -173,14 +171,14 @@ export function planosDe(papel: PapelAssinante): PlanoDef[] {
 /** Interesses por mês no plano Básico. Plus e Premium: sem limite. */
 export const LIMITE_INTERESSES_BASICO = 3;
 
-/** Plus e Premium usam a IA para ordenar os perfis mais compatíveis. */
+/** Plus e Premium usam a IA para indicar e explicar os perfis mais compatíveis. */
 export function temIa(plano: PlanoAssinatura): boolean {
   return plano === 'plus' || plano === 'premium';
 }
 
-/** Só o Premium vê o porquê de cada recomendação da IA. */
+/** Plus e Premium veem o porquê de cada recomendação da IA. */
 export function temAnaliseExplicada(plano: PlanoAssinatura): boolean {
-  return plano === 'premium';
+  return plano === 'plus' || plano === 'premium';
 }
 
 export type NivelEventos = 'resumo' | 'completo' | 'premium';
